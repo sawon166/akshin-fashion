@@ -203,7 +203,8 @@
       ],
       "sold": 340,
       "stock": 120,
-      "subcategoryId": "sub-plazo"
+      "subcategoryId": "sub-plazo",
+      "mainColor": "Red"
     },
     {
       "categoryId": "cat-salwar",
@@ -260,7 +261,8 @@
       ],
       "sold": 295,
       "stock": 110,
-      "subcategoryId": "sub-pant"
+      "subcategoryId": "sub-pant",
+      "mainColor": "Red"
     },
     {
       "categoryId": "cat-salwar",
@@ -317,7 +319,8 @@
       ],
       "sold": 180,
       "stock": 80,
-      "subcategoryId": "sub-plazo"
+      "subcategoryId": "sub-plazo",
+      "mainColor": "Red"
     },
     {
       "categoryId": "cat-salwar",
@@ -374,7 +377,8 @@
       ],
       "sold": 165,
       "stock": 75,
-      "subcategoryId": "sub-pant"
+      "subcategoryId": "sub-pant",
+      "mainColor": "Black"
     }
   ],
   "settings": {

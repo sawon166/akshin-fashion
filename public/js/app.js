@@ -13,7 +13,7 @@ function cartTotal() { return cart.reduce((s, i) => s + i.qty * i.price, 0); }
 function renderCartPill() { $('#cartCount').textContent = cartQty(); $('#cartTotal').textContent = tk(cartTotal()); }
 function normPhone(v) { let p = String(v || '').replace(/[\s\-()]/g, ''); if (p.startsWith('+880')) p = '0' + p.slice(4); else if (p.startsWith('880')) p = '0' + p.slice(3); else if (/^1[3-9]\d{8}$/.test(p)) p = '0' + p; return p; }
 function discountPct(p) { return p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0; }
-function prodImg(p) { return (p.images && p.images[0] && p.images[0].url) || '/images/p-salwar-red.svg'; }
+function prodImg(p) { const m = p.mainColor && (p.images || []).find(i => i.color === p.mainColor); return (m && m.url) || (p.images && p.images[0] && p.images[0].url) || '/images/p-salwar-red.svg'; }
 function cardHTML(p) {
   const pct = discountPct(p);
   const soldPct = p.flashSale && p.sold ? Math.min(100, Math.round(p.sold / ((p.sold || 0) + (p.stock || 20)) * 100)) : 0;
@@ -203,7 +203,7 @@ function productPage(id) {
 }
 window.addToCart = (id, fromDetail) => {
   const p = PRODS.find(x => x.id === id); if (!p) return;
-  const color = fromDetail ? curColor : (p.colors?.[0]?.name || '');
+  const color = fromDetail ? curColor : (p.mainColor || p.colors?.[0]?.name || '');
   const size = fromDetail ? curSize : (p.sizes?.[0] || '');
   const qty = fromDetail ? curQty : 1;
   const img = fromDetail ? curImg : prodImg(p);
@@ -214,7 +214,7 @@ window.addToCart = (id, fromDetail) => {
 };
 window.orderNow = (id, fromDetail) => {
   const p = PRODS.find(x => x.id === id); if (!p) return;
-  const color = fromDetail ? curColor : (p.colors?.[0]?.name || '');
+  const color = fromDetail ? curColor : (p.mainColor || p.colors?.[0]?.name || '');
   const size = fromDetail ? curSize : (p.sizes?.[0] || '');
   const qty = fromDetail ? curQty : 1;
   const img = fromDetail ? curImg : prodImg(p);
