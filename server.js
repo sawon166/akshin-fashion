@@ -17,6 +17,7 @@ const bcrypt = require('bcryptjs');
 const session = require('express-session');
 const multer = require('multer');
 const helmet = require('helmet');
+const QRCode = require('qrcode');
 const speakeasy = require('speakeasy');
 const rateLimit = require('express-rate-limit');
 
@@ -441,11 +442,15 @@ app.get('/api/admin/2fa/status', requireAdmin, (req, res) => {
   const a = (db.admins || []).find(x => x.id === req.session.adminId);
   res.json({ enabled: !!(a && a.totpEnabled) });
 });
-app.get('/api/admin/2fa/setup', requireAdmin, (req, res) => {
+app.get('/api/admin/2fa/setup', requireAdmin, async (req, res) => {
   const a = (db.admins || []).find(x => x.id === req.session.adminId);
   const secret = speakeasy.generateSecret({ name: 'Akshin Fashion', account: a.email, length: 20 });
   req.session.pendingTotpSecret = secret.base32;
-  res.json({ secret: secret.base32, otpauth_url: secret.otpauth_url });
+  // QR code (data URL) so the authenticator app can be set up by scanning —
+  // no external service involved, the image is generated on this server.
+  let qr = '';
+  try { qr = await QRCode.toDataURL(secret.otpauth_url); } catch (e) { console.warn('QR generation failed:', e.message); }
+  res.json({ secret: secret.base32, otpauth_url: secret.otpauth_url, qr });
 });
 app.post('/api/admin/2fa/enable', requireAdmin, (req, res) => {
   const a = (db.admins || []).find(x => x.id === req.session.adminId);

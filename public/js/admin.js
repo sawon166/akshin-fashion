@@ -153,9 +153,10 @@ window.setup2fa = async () => {
   box.innerHTML = '<p style="color:#7a6a6e">Generating secret…</p>';
   try {
     const s = await api('/api/admin/2fa/setup');
-    box.innerHTML = `<div class="field"><label>Step 1 — add this secret to your authenticator app (paste it, or scan the otpauth link)</label>
-    <input readonly value="${esc(s.secret)}" style="width:100%;padding:10px;border:1.5px solid #f0d7de;border-radius:9px">
-    <small style="color:#7a6a6e;word-break:break-all">otpauth link: ${esc(s.otpauth_url)}</small></div>
+    box.innerHTML = `<div class="field"><label>Step 1 — open Google Authenticator on your phone, tap +, then scan this QR code</label>
+    ${s.qr ? `<img src="${s.qr}" alt="2FA QR code" style="display:block;width:200px;height:200px;margin:8px auto;border:1px solid #f0d7de;border-radius:12px">` : ''}
+    <small style="color:#7a6a6e">QR না পড়লে, অ্যাপে "Enter a setup key" বেছে এই সিক্রেটটি টাইপ করুন:</small>
+    <input readonly value="${esc(s.secret)}" style="width:100%;padding:10px;border:1.5px solid #f0d7de;border-radius:9px"></div>
     <form id="enable2faForm"><div class="field"><label>Step 2 — 6-digit code from the app</label><input name="token" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="123456"></div>
     <button class="btn" type="submit">Verify &amp; Enable 2FA</button></form>`;
     box.querySelector('#enable2faForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
