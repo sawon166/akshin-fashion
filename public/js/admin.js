@@ -7,6 +7,30 @@ const api = (u, o) => fetch(u, { headers: { 'Content-Type': 'application/json' }
 function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; $('#toastWrap').appendChild(d); setTimeout(() => d.remove(), 2600); }
 $('#adminShop').onclick = () => render();
 document.querySelectorAll('#adminNav button[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('#adminNav button[data-v]').forEach(x => x.classList.toggle('active', x === b)); render(); });
+// CSP (server.js: script-src 'self', no 'unsafe-inline') blocks inline event-handler
+// attributes such as onclick="..." / onchange="..." in real browsers, so every
+// button in this panel uses data-act / data-id attributes instead, and this single
+// delegated listener handles them all. Do not reintroduce inline handlers.
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const { act, id, col } = el.dataset;
+  if (act === 'modal-backdrop') { if (e.target === el) closeModal(); return; }
+  if (act === 'logout') return adminLogout();
+  if (act === 'search-orders') return searchOrders();
+  if (act === 'edit-product') return editProduct(id || undefined);
+  if (act === 'edit-category') return editCategory(id || undefined);
+  if (act === 'edit-banner') return editBanner(id || undefined);
+  if (act === 'del-item') return delItem(col, id);
+  if (act === 'view-order') return viewOrder(id);
+  if (act === 'close-modal') return closeModal();
+  if (act === 'upload-img') return uploadImg();
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-act="set-status"]');
+  if (el) setStatus(el.dataset.id, el.value);
+});
+
 async function boot() {
   try { const r = await api('/api/admin/me'); if (r.admin) { $('#adminNav').style.display = ''; render(); } else showLogin(); }
   catch (e) { showLogin(); }
@@ -37,30 +61,30 @@ async function render() {
   if (view === 'orders') {
     const list = await api('/api/admin/orders');
     app.innerHTML = `<div class="panel"><h2>Orders (${list.length})</h2>
-    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><input id="ordSearch" placeholder="Search by phone / invoice / name" style="flex:1;padding:10px;border:1.5px solid #f0d7de;border-radius:9px"><button class="btn-ghost" onclick="searchOrders()">Search</button></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><input id="ordSearch" placeholder="Search by phone / invoice / name" style="flex:1;padding:10px;border:1.5px solid #f0d7de;border-radius:9px"><button class="btn-ghost" data-act="search-orders">Search</button></div>
     <div id="ordList">${ordersTable(list)}</div></div>`;
   }
   if (view === 'products') {
     const [list, cats] = await Promise.all([api('/api/admin/products'), api('/api/categories')]);
     window._cats = cats;
-    app.innerHTML = `<div class="panel"><h2>Products (${list.length})</h2><button class="btn" onclick="editProduct()">+ Add Product</button><br><br>
+    app.innerHTML = `<div class="panel"><h2>Products (${list.length})</h2><button class="btn" data-act="edit-product">+ Add Product</button><br><br>
     <table><tr><th>Product</th><th>Price</th><th>Stock</th><th>Sold</th><th>Flash</th><th></th></tr>
     ${list.map(p => `<tr><td><img src="${esc((p.images && p.images[0] && p.images[0].url) || '')}" style="width:40px;height:50px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:8px">${esc(p.name)}<br><small>${esc(p.id)}</small></td><td>${tk(p.price)} ${p.oldPrice ? `<s>${tk(p.oldPrice)}</s>` : ''}</td><td>${p.stock ?? '—'}</td><td>${p.sold || 0}</td><td>${p.flashSale ? '⚡' : ''}${p.featured ? ' ⭐' : ''}</td>
-    <td><button class="btn-ghost" onclick="editProduct('${p.id}')">Edit</button> <button class="btn-danger" onclick="delItem('products','${p.id}')">Delete</button></td></tr>`).join('')}</table></div>`;
+    <td><button class="btn-ghost" data-act="edit-product" data-id="${p.id}">Edit</button> <button class="btn-danger" data-act="del-item" data-col="products" data-id="${p.id}">Delete</button></td></tr>`).join('')}</table></div>`;
     window._prods = list;
   }
   if (view === 'categories') {
     const list = await api('/api/categories');
-    app.innerHTML = `<div class="panel"><h2>Categories</h2><button class="btn" onclick="editCategory()">+ Add Category</button><br><br>
-    ${list.map(c => `<div style="border-bottom:1px solid #f3e3e8;padding:12px 0"><b>${esc(c.name)}</b> <small>(${(c.subcategories || []).length} sub-categories: ${(c.subcategories || []).map(s => esc(s.name)).join(', ')})</small><br><button class="btn-ghost" onclick="editCategory('${c.id}')">Edit</button> <button class="btn-danger" onclick="delItem('categories','${c.id}')">Delete</button></div>`).join('')}</div>`;
+    app.innerHTML = `<div class="panel"><h2>Categories</h2><button class="btn" data-act="edit-category">+ Add Category</button><br><br>
+    ${list.map(c => `<div style="border-bottom:1px solid #f3e3e8;padding:12px 0"><b>${esc(c.name)}</b> <small>(${(c.subcategories || []).length} sub-categories: ${(c.subcategories || []).map(s => esc(s.name)).join(', ')})</small><br><button class="btn-ghost" data-act="edit-category" data-id="${c.id}">Edit</button> <button class="btn-danger" data-act="del-item" data-col="categories" data-id="${c.id}">Delete</button></div>`).join('')}</div>`;
     window._cats = list;
   }
   if (view === 'banners') {
     const list = await api('/api/admin/banners');
-    app.innerHTML = `<div class="panel"><h2>Banners</h2><button class="btn" onclick="editBanner()">+ Add Banner</button><br><br>
+    app.innerHTML = `<div class="panel"><h2>Banners</h2><button class="btn" data-act="edit-banner">+ Add Banner</button><br><br>
     <table><tr><th>Banner</th><th>Type</th><th>Link</th><th>Order</th><th></th></tr>
     ${list.map(b => `<tr><td><img src="${esc(b.image)}" style="width:70px;height:44px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:8px">${esc(b.title)}</td><td>${esc(b.type)}</td><td><small>${esc(b.link || '(no link — click goes nowhere)')}</small></td><td>${b.order ?? ''}</td>
-    <td><button class="btn-ghost" onclick="editBanner('${b.id}')">Edit</button> <button class="btn-danger" onclick="delItem('banners','${b.id}')">Delete</button></td></tr>`).join('')}</table></div>`;
+    <td><button class="btn-ghost" data-act="edit-banner" data-id="${b.id}">Edit</button> <button class="btn-danger" data-act="del-item" data-col="banners" data-id="${b.id}">Delete</button></td></tr>`).join('')}</table></div>`;
     window._banners = list;
   }
   if (view === 'customers') {
@@ -108,17 +132,17 @@ function ordersTable(list) {
   ${list.map(o => `<tr><td><b>${esc(o.invoice)}</b><br><small>${new Date(o.date).toLocaleString('en-GB')}</small></td>
   <td>${esc(o.customer.name)}<br>${esc(o.customer.phone)}<br><small>${esc(o.customer.address || '')}</small></td>
   <td>${o.items.map(i => esc(i.name) + ' ×' + i.qty).join('<br>')}</td><td><b>${tk(o.total)}</b><br><small>${esc(o.payment)}</small></td>
-  <td><select onchange="setStatus('${o.id}',this.value)">${['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
-  <td><button class="btn-ghost" onclick="viewOrder('${o.id}')">Invoice</button></td></tr>`).join('')}</table>`;
+  <td><select data-act="set-status" data-id="${o.id}">${['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+  <td><button class="btn-ghost" data-act="view-order" data-id="${o.id}">Invoice</button></td></tr>`).join('')}</table>`;
 }
 window.setStatus = async (id, st) => { try { await api('/api/admin/orders/' + id + '/status', { method: 'PUT', body: JSON.stringify({ status: st }) }); toast('Status: ' + st); } catch (e) { toast(e.message); } };
 window.searchOrders = async () => { const q = $('#ordSearch').value.trim(); const list = await api('/api/admin/orders?phone=' + encodeURIComponent(q) + '&q=' + encodeURIComponent(q)); $('#ordList').innerHTML = ordersTable(list); };
 window.viewOrder = async id => { const o = await api('/api/orders/' + id);
-  $('#modalWrap').innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box"><h2 style="color:#7a1f2b">Invoice ${esc(o.invoice)}</h2>
+  $('#modalWrap').innerHTML = `<div class="modal" data-act="modal-backdrop"><div class="box"><h2 style="color:#7a1f2b">Invoice ${esc(o.invoice)}</h2>
   <p>${esc(o.customer.name)} — ${esc(o.customer.phone)}<br>${esc(o.customer.address)} (${esc(o.customer.area)})<br>${new Date(o.date).toLocaleString('en-GB')} • ${esc(o.status)}</p>
   <table><tr><th>Item</th><th>Qty</th><th>Total</th></tr>${o.items.map(i => `<tr><td>${esc(i.name)} (${esc(i.color || '')} ${i.size || ''})</td><td>${i.qty}</td><td>${tk(i.price * i.qty)}</td></tr>`).join('')}</table>
   <p style="text-align:right">Subtotal ${tk(o.subtotal)} • Delivery ${o.deliveryCharge ? tk(o.deliveryCharge) : 'FREE'} • <b>COD Total ${tk(o.total)}</b></p>
-  <button class="btn" onclick="closeModal()">Close</button></div></div>`; };
+  <button class="btn" data-act="close-modal">Close</button></div></div>`; };
 window.closeModal = () => $('#modalWrap').innerHTML = '';
 window.delItem = async (col, id) => { if (!confirm('Delete this item?')) return; await api('/api/admin/' + col + '/' + id, { method: 'DELETE' }); toast('Deleted'); render(); };
 // --- product form (colours/sizes/images as JSON-friendly text fields) ---
@@ -138,12 +162,12 @@ window.editProduct = (id) => {
   <div class="field"><label>Sizes (comma separated)</label><input name="sizes" value="${esc((p?.sizes || ['38', '40', '42']).join(', '))}"></div>
   <div class="field"><label>Colours — one per line: Name|#hex (e.g. Red|#c62828)</label><textarea name="colors" rows="3">${esc((p?.colors || [{ name: 'Red', hex: '#c62828' }]).map(c => c.name + '|' + c.hex).join('\n'))}</textarea></div>
   <div class="field"><label>Images — one per line: URL | Colour (colour optional; blank = all colours)</label><textarea name="images" rows="3">${esc((p?.images || []).map(i => i.url + (i.color ? ' | ' + i.color : '')).join('\n'))}</textarea></div>
-  <div class="field"><label>Image Upload (adds URL below)</label><input type="file" id="upFile" accept="image/*"> <button type="button" class="btn-ghost" onclick="uploadImg()">Upload</button> <span id="upMsg"></span></div>
+  <div class="field"><label>Image Upload (adds URL below)</label><input type="file" id="upFile" accept="image/*"> <button type="button" class="btn-ghost" data-act="upload-img">Upload</button> <span id="upMsg"></span></div>
   <div class="field"><label>Description</label><textarea name="description" rows="3">${esc(val(p?.description, ''))}</textarea></div>
   <div class="field"><label>Size Chart Text</label><textarea name="sizeChartText" rows="2">${esc(val(p?.sizeChartText, ''))}</textarea></div>
   <div class="field"><label>Size Chart Image URL</label><input name="sizeChartImage" value="${esc(val(p?.sizeChartImage, ''))}"></div>
   <div class="field"><label><input type="checkbox" name="flashSale" ${p?.flashSale ? 'checked' : ''}> Flash Sale &nbsp; <input type="checkbox" name="featured" ${p?.featured ? 'checked' : ''}> Featured</label></div>
-  <button class="btn" type="submit">Save Product</button> <button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button></form></div></div>`;
+  <button class="btn" type="submit">Save Product</button> <button type="button" class="btn-ghost" data-act="close-modal">Cancel</button></form></div></div>`;
   $('#pForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
     const parseLines = (txt, fn) => txt.split('\n').map(s => s.trim()).filter(Boolean).map(fn);
     const body = { name: fd.get('name'), categoryId: fd.get('categoryId'), subcategoryId: fd.get('subcategoryId') || '', price: +fd.get('price'), oldPrice: +fd.get('oldPrice') || 0, stock: +fd.get('stock'), sold: +fd.get('sold'), sizes: fd.get('sizes').split(',').map(s => s.trim()).filter(Boolean), colors: parseLines(fd.get('colors'), l => { const [name, hex] = l.split('|').map(s => s.trim()); return { name, hex: hex || '#ccc' }; }), images: parseLines(fd.get('images'), l => { const [url, color] = l.split('|').map(s => s.trim()); return { url, color: color || '' }; }), description: fd.get('description'), sizeChartText: fd.get('sizeChartText'), sizeChartImage: fd.get('sizeChartImage'), flashSale: !!fd.get('flashSale'), featured: !!fd.get('featured') };
@@ -158,7 +182,7 @@ window.editCategory = (id) => {
   <form id="cForm"><div class="field"><label>Name *</label><input name="name" required value="${esc(c?.name || '')}"></div>
   <div class="field"><label>Image URL</label><input name="image" value="${esc(c?.image || '')}"></div>
   <div class="field"><label>Sub-categories — one per line: Name (IDs auto-generated on save if new)</label><textarea name="subs" rows="4">${esc((c?.subcategories || []).map(s => s.name).join('\n'))}</textarea></div>
-  <button class="btn" type="submit">Save Category</button> <button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button></form></div></div>`;
+  <button class="btn" type="submit">Save Category</button> <button type="button" class="btn-ghost" data-act="close-modal">Cancel</button></form></div></div>`;
   $('#cForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
     const subs = fd.get('subs').split('\n').map(s => s.trim()).filter(Boolean).map((n, i) => ({ id: (c?.subcategories || [])[i]?.id || 'sub-' + Date.now() + '-' + i, name: n }));
     const body = { name: fd.get('name'), image: fd.get('image'), subcategories: subs, order: c?.order || 99 };
@@ -174,7 +198,7 @@ window.editBanner = (id) => {
   <div class="field"><label>Link (e.g. #/category/cat-salwar — leave blank and the click goes nowhere)</label><input name="link" value="${esc(b?.link || '')}"></div>
   <div class="field"><label>Order</label><input name="order" type="number" value="${b?.order ?? 1}"></div>
   <div class="field"><label><input type="checkbox" name="active" ${b?.active !== false ? 'checked' : ''}> Active</label></div>
-  <button class="btn" type="submit">Save Banner</button> <button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button></form></div></div>`;
+  <button class="btn" type="submit">Save Banner</button> <button type="button" class="btn-ghost" data-act="close-modal">Cancel</button></form></div></div>`;
   $('#bForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
     const body = { type: fd.get('type'), title: fd.get('title'), subtitle: fd.get('subtitle'), image: fd.get('image'), link: fd.get('link'), order: +fd.get('order'), active: !!fd.get('active') };
     try { if (b) await api('/api/admin/banners/' + b.id, { method: 'PUT', body: JSON.stringify(body) }); else await api('/api/admin/banners', { method: 'POST', body: JSON.stringify(body) }); closeModal(); toast('Banner saved ✓'); render(); } catch (err) { toast(err.message); } };

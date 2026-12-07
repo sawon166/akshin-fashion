@@ -5,6 +5,36 @@ let me = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tk = n => '৳' + Number(n || 0).toLocaleString('en-IN');
+// Event delegation (CSP blocks inline onclick="..." handlers, so every
+// clickable element uses data-act instead — never add inline handlers).
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const act = t.dataset.act, v = t.dataset.v, id = t.dataset.id;
+  if (t.tagName === 'A') e.preventDefault();
+  switch (act) {
+    case 'go': go(t.dataset.h); break;
+    case 'order': orderNow(id, t.dataset.detail === '1'); break;
+    case 'addcart': addToCart(id, t.dataset.detail === '1'); break;
+    case 'color': pickColor(v); break;
+    case 'size': pickSize(v); break;
+    case 'thumb': pickThumb(v); break;
+    case 'qty': qtyChange(Number(v)); break;
+    case 'hero-move': heroMove(Number(v)); break;
+    case 'hero-go': heroGo(Number(v)); break;
+    case 'banner-go': bannerGo(Number(v)); break;
+    case 'banner': bannerClick(v || ''); break;
+    case 'closedrawer': closeDrawer(); break;
+    case 'togglesub': t.nextElementSibling.classList.toggle('open'); break;
+    case 'cartqty': cartQtyCh(Number(t.dataset.k), Number(v)); break;
+    case 'cartremove': cartRemove(Number(t.dataset.k)); break;
+    case 'authtab': authTab(v); break;
+    case 'logout': logout(); break;
+    case 'sizechart': { const el = document.getElementById('sizeChart'); if (el) el.scrollIntoView({ behavior: 'smooth' }); break; }
+    case 'reload': location.reload(); break;
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'coArea' && window.coRecalc) window.coRecalc(); });
 const api = (u, o) => fetch(u, { headers: { 'Content-Type': 'application/json' }, ...(o || {}) }).then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || 'Request failed'); return j; }));
 function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; $('#toastWrap').appendChild(d); setTimeout(() => d.remove(), 2600); }
 function saveCart() { localStorage.setItem('akshin_cart', JSON.stringify(cart)); renderCartPill(); }
@@ -17,13 +47,13 @@ function prodImg(p) { const m = p.mainColor && (p.images || []).find(i => i.colo
 function cardHTML(p) {
   const pct = discountPct(p);
   const soldPct = p.flashSale && p.sold ? Math.min(100, Math.round(p.sold / ((p.sold || 0) + (p.stock || 20)) * 100)) : 0;
-  return `<div class="card" onclick="go('#/product/${p.id}')">
+  return `<div class="card" data-act="go" data-h="#/product/${p.id}">
     <div class="ph">${pct ? `<span class="badge">-${pct}%</span>` : ''}<img src="${esc(prodImg(p))}" alt="${esc(p.name)}" loading="lazy"></div>
     <div class="body"><h3>${esc(p.name)}</h3>
     <div><span class="price">${tk(p.price)}</span>${p.oldPrice > p.price ? `<span class="old">${tk(p.oldPrice)}</span>` : ''}</div>
     ${p.flashSale ? `<div class="sold-bar"><i style="width:${soldPct}%"></i></div><div class="sold-txt">Sold: ${p.sold || 0}</div>` : ''}
-    <div class="btns"><button class="btn-order" onclick="event.stopPropagation();orderNow('${p.id}')">Order Now</button>
-    <button class="btn-cart" onclick="event.stopPropagation();addToCart('${p.id}')" aria-label="Add to cart">🛒</button></div>
+    <div class="btns"><button class="btn-order" data-act="order" data-id="${p.id}">Order Now</button>
+    <button class="btn-cart" data-act="addcart" data-id="${p.id}" aria-label="Add to cart">🛒</button></div>
     </div></div>`;
 }
 function gridHTML(list) { return list.length ? `<div class="grid">${list.map(cardHTML).join('')}</div>` : `<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>`; }
@@ -37,9 +67,9 @@ function hideLoader() { const l = document.getElementById('loader'); if (!l) ret
 async function boot() {
   try {
     [S, CATS, PRODS, BANNERS] = await Promise.all([api('/api/settings'), api('/api/categories'), api('/api/products'), api('/api/banners')]);
-  } catch (e) { document.getElementById('app').innerHTML = '<div class="empty">সার্ভারের সাথে সংযোগ হচ্ছে না — <a href="javascript:location.reload()" style="color:#7a1f2b;font-weight:700">আবার চেষ্টা করুন</a></div>'; hideLoader(); return; }
+  } catch (e) { document.getElementById('app').innerHTML = '<div class="empty">সার্ভারের সাথে সংযোগ হচ্ছে না — <a href="#" data-act="reload" style="color:#7a1f2b;font-weight:700">আবার চেষ্টা করুন</a></div>'; hideLoader(); return; }
   try { const r = await api('/api/auth/me'); me = r.customer; } catch (e) { me = null; }
-  try { applySettings(); renderNav(); renderCartPill(); render(); } catch (e) { document.getElementById('app').innerHTML = '<div class="empty">পেজটি লোড হতে সমস্যা হয়েছে — <a href="javascript:location.reload()" style="color:#7a1f2b;font-weight:700">আবার চেষ্টা করুন</a></div>'; }
+  try { applySettings(); renderNav(); renderCartPill(); render(); } catch (e) { document.getElementById('app').innerHTML = '<div class="empty">পেজটি লোড হতে সমস্যা হয়েছে — <a href="#" data-act="reload" style="color:#7a1f2b;font-weight:700">আবার চেষ্টা করুন</a></div>'; }
   setTimeout(hideLoader, 400);
 }
 function applySettings() {
@@ -59,10 +89,10 @@ function applySettings() {
 }
 function renderNav() {
   $('#catNav').innerHTML = `<a href="#/">হোম</a>` + CATS.map(c => `<a href="#/category/${c.id}">${esc(c.name)}</a>`).join('');
-  $('#drawerBody').innerHTML = `<a class="item" href="#/" onclick="closeDrawer()">🏠 Home</a>` +
-    CATS.map(c => `<div><div class="cat-head" onclick="this.nextElementSibling.classList.toggle('open')"><span>${esc(c.name)}</span><span>▾</span></div>
-      <div class="sub">${(c.subcategories || []).map(s => `<a href="#/category/${c.id}?sub=${s.id}" onclick="closeDrawer()">${esc(s.name)}</a>`).join('')}<a href="#/category/${c.id}" onclick="closeDrawer()">সব দেখুন →</a></div></div>`).join('') +
-    `<a class="item" href="#/track" onclick="closeDrawer()">🚚 Track Order</a><a class="item" href="#/account" onclick="closeDrawer()">👤 My Account</a>`;
+  $('#drawerBody').innerHTML = `<a class="item" href="#/" data-act="closedrawer">🏠 Home</a>` +
+    CATS.map(c => `<div><div class="cat-head" data-act="togglesub"><span>${esc(c.name)}</span><span>▾</span></div>
+      <div class="sub">${(c.subcategories || []).map(s => `<a href="#/category/${c.id}?sub=${s.id}" data-act="closedrawer">${esc(s.name)}</a>`).join('')}<a href="#/category/${c.id}" data-act="closedrawer">সব দেখুন →</a></div></div>`).join('') +
+    `<a class="item" href="#/track" data-act="closedrawer">🚚 Track Order</a><a class="item" href="#/account" data-act="closedrawer">👤 My Account</a>`;
 }
 window.closeDrawer = () => $('#drawer').classList.remove('open');
 $('#hambBtn').onclick = () => $('#drawer').classList.add('open');
@@ -94,7 +124,7 @@ function render() {
 // ---------- home ----------
 let heroTimer = null;
 function homePage() {
-  if (!S || !PRODS.length) { $('#app').innerHTML = '<div class="empty">পণ্য লোড হচ্ছে না — <a href="javascript:location.reload()" style="color:#7a1f2b;font-weight:700">আবার চেষ্টা করুন</a></div>'; return; }
+  if (!S || !PRODS.length) { $('#app').innerHTML = '<div class="empty">পণ্য লোড হচ্ছে না — <a href="#" data-act="reload" style="color:#7a1f2b;font-weight:700">আবার চেষ্টা করুন</a></div>'; return; }
   const heroes = BANNERS.filter(b => b.type === 'hero');
   const sides = BANNERS.filter(b => b.type === 'side').slice(0, 2);
   const wide = BANNERS.find(b => b.type === 'wide');
@@ -105,11 +135,11 @@ function homePage() {
   <section class="hero-grid">
     <div class="slider" id="slider">
       ${heroes.map((b, i) => `<img src="${esc(b.image)}" class="${i === 0 ? 'active' : ''}" data-link="${esc(b.link || '')}" alt="${esc(b.title)}">`).join('')}
-      <div class="cap"><h2>${esc(heroes[0]?.title || S.shopName)}</h2><p>${esc(heroes[0]?.subtitle || '')}</p><a href="javascript:void(0)" onclick="bannerGo(0)">Shop Now →</a></div>
-      <button class="arrow prev" onclick="heroMove(-1)">‹</button><button class="arrow next" onclick="heroMove(1)">›</button>
-      <div class="dots">${heroes.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" onclick="heroGo(${i})"></button>`).join('')}</div>
+      <div class="cap"><h2>${esc(heroes[0]?.title || S.shopName)}</h2><p>${esc(heroes[0]?.subtitle || '')}</p><a href="#" data-act="banner-go" data-v="0">Shop Now →</a></div>
+      <button class="arrow prev" data-act="hero-move" data-v="-1">‹</button><button class="arrow next" data-act="hero-move" data-v="1">›</button>
+      <div class="dots">${heroes.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-act="hero-go" data-v="${i}"></button>`).join('')}</div>
     </div>
-    <div class="side-banners">${sides.map(b => `<a href="javascript:void(0)" onclick="bannerClick('${esc(b.link || '')}')"><img src="${esc(b.image)}" alt="${esc(b.title)}"><span class="t"><b>${esc(b.title)}</b>${esc(b.subtitle || '')}</span></a>`).join('')}</div>
+    <div class="side-banners">${sides.map(b => `<a href="#" data-act="banner" data-v="${esc(b.link || '')}"><img src="${esc(b.image)}" alt="${esc(b.title)}"><span class="t"><b>${esc(b.title)}</b>${esc(b.subtitle || '')}</span></a>`).join('')}</div>
   </section>
   <section><div class="sec-head"><h2>Top Categories</h2></div>
     <div class="cats">${CATS.map(c => `<a class="cat-circle" href="#/category/${c.id}"><span class="ring"><img src="${esc(c.image || '/images/cat-salwar.svg')}" alt="${esc(c.name)}"></span><b>${esc(c.name)}</b></a>`).join('')}</div></section>
@@ -120,7 +150,7 @@ function homePage() {
   ${featured.length ? `<section><div class="sec-head"><h2>Featured Products</h2><p>Hand-picked for you</p></div>${gridHTML(featured.slice(0, 10))}</section>` : ''}
   ${CATS.slice(0, 3).map(c => { const list = PRODS.filter(p => p.categoryId === c.id); return list.length ? `<section><div class="sec-head"><h2>${esc(c.name)}</h2></div>${gridHTML(list.slice(0, 5))}<div class="view-more"><a href="#/category/${c.id}">View All →</a></div></section>` : ''; }).join('')}
   <section><div class="sec-head"><h2>All Products</h2></div>${gridHTML(PRODS)}</section>
-  ${wide ? `<section><div class="wide-banner" onclick="bannerClick('${esc(wide.link || '')}')" style="cursor:pointer"><img src="${esc(wide.image)}" alt="${esc(wide.title)}"><span class="t"><b>${esc(wide.title)}</b>${esc(wide.subtitle || '')}</span></div></section>` : ''}
+  ${wide ? `<section><div class="wide-banner" data-act="banner" data-v="${esc(wide.link || '')}" style="cursor:pointer"><img src="${esc(wide.image)}" alt="${esc(wide.title)}"><span class="t"><b>${esc(wide.title)}</b>${esc(wide.subtitle || '')}</span></div></section>` : ''}
   <section class="reviews"><div class="sec-head"><h2>💬 Customer Reviews</h2><p>আমাদের কাস্টমাররা যা বললেন</p></div><div id="revBox"></div>
     <form class="rev-form" id="revForm"><input name="name" placeholder="আপনার নাম *" required><select name="stars"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
     <textarea name="text" rows="2" placeholder="আপনার রিভিউ লিখুন... *" required></textarea><button class="btn-gold" type="submit" style="grid-column:1/-1">রিভিউ জমা দিন ✓</button></form></section>
@@ -163,7 +193,7 @@ window.qtyChange = d => { curQty = Math.max(1, curQty + d); $('#qtyVal').textCon
 function renderThumbs() {
   const list = (curProd.images || []).filter(i => !curColor || !i.color || i.color === curColor);
   const box = $('#thumbs'); if (!box) return;
-  box.innerHTML = (list.length ? list : curProd.images || []).map(i => `<img src="${esc(i.url)}" data-url="${esc(i.url)}" class="${i.url === curImg ? 'active' : ''}" onclick="pickThumb('${esc(i.url)}')">`).join('');
+  box.innerHTML = (list.length ? list : curProd.images || []).map(i => `<img src="${esc(i.url)}" data-url="${esc(i.url)}" class="${i.url === curImg ? 'active' : ''}" data-act="thumb" data-v="${esc(i.url)}">`).join('');
 }
 function productPage(id) {
   const p = PRODS.find(x => x.id === id); if (!p) return homePage();
@@ -181,15 +211,15 @@ function productPage(id) {
       <p style="color:#5a4a4e;line-height:1.7">${esc(p.description || '')}</p>
       <p style="color:#2e7d32;font-weight:700">✓ In Stock (${p.stock ?? '—'} available) • Cash on Delivery</p>
       <div class="lbl">Colour</div>
-      <div class="swatches">${(p.colors || []).map(c => `<button class="swatch ${c.name === curColor ? 'active' : ''}" data-color="${esc(c.name)}" onclick="pickColor('${esc(c.name)}')"><i style="background:${esc(c.hex || '#ccc')}"></i>${esc(c.name)}</button>`).join('') || '<span>—</span>'}</div>
+      <div class="swatches">${(p.colors || []).map(c => `<button class="swatch ${c.name === curColor ? 'active' : ''}" data-color="${esc(c.name)}" data-act="color" data-v="${esc(c.name)}"><i style="background:${esc(c.hex || '#ccc')}"></i>${esc(c.name)}</button>`).join('') || '<span>—</span>'}</div>
       <div class="lbl lbl-bn">সাইজ সিলেক্ট করুন (বডির মাপ ইঞ্চিতে)</div>
       <p class="hint">যেমন: 38 সিলেক্ট করলে বডির মাপ 38 ইঞ্চি</p>
-      <div class="sizes" style="margin-top:10px">${(p.sizes || []).map(s => `<button class="size-btn ${s === curSize ? 'active' : ''}" data-size="${esc(s)}" onclick="pickSize('${esc(s)}')">${esc(s)}</button>`).join('')}
-      <button class="size-chart-btn" onclick="document.getElementById('sizeChart').scrollIntoView({behavior:'smooth'})">📏 Size Chart</button></div>
+      <div class="sizes" style="margin-top:10px">${(p.sizes || []).map(s => `<button class="size-btn ${s === curSize ? 'active' : ''}" data-size="${esc(s)}" data-act="size" data-v="${esc(s)}">${esc(s)}</button>`).join('')}
+      <button class="size-chart-btn" data-act="sizechart">📏 Size Chart</button></div>
       <div class="lbl">Quantity</div>
-      <div class="qty"><button onclick="qtyChange(-1)">−</button><span id="qtyVal">1</span><button onclick="qtyChange(1)">+</button></div>
-      <button class="btn-order-now" onclick="orderNow('${p.id}',true)">🛍️ Order Now</button>
-      <div class="btn-row"><button class="btn-cart2" onclick="addToCart('${p.id}',true)">🛒 Add to Cart</button>
+      <div class="qty"><button data-act="qty" data-v="-1">−</button><span id="qtyVal">1</span><button data-act="qty" data-v="1">+</button></div>
+      <button class="btn-order-now" data-act="order" data-id="${p.id}" data-detail="1">🛍️ Order Now</button>
+      <div class="btn-row"><button class="btn-cart2" data-act="addcart" data-id="${p.id}" data-detail="1">🛒 Add to Cart</button>
       <a class="btn-wa" href="${waLink}" target="_blank" rel="noopener" style="text-align:center">💬 এই পণ্যটি সম্পর্কে বিস্তারিত জানতে মেসেজ করুন</a></div>
       <div class="cod-box"><h3>🚚 Cash on Delivery</h3><div class="cod-cards">
         <div>Inside Dhaka<b>${tk(d.insideDhaka ?? 80)}</b></div>
@@ -228,11 +258,11 @@ function cartPage() {
   if (!cart.length) { $('#app').innerHTML = `<div class="panel"><h2>Your Cart</h2><div class="empty">Your cart is empty.<br><br><a class="btn-gold" href="#/">Continue Shopping →</a></div></div>`; return; }
   $('#app').innerHTML = `<div class="panel" style="max-width:820px"><h2>Your Cart (${cartQty()} items)</h2>
   ${cart.map((i, k) => `<div class="cart-item"><img src="${esc(i.image)}"><div class="grow"><b>${esc(i.name)}</b><br><span style="color:#7a6a6e">${esc(i.color || '')} ${i.size ? '• Size ' + esc(i.size) : ''}</span><br><b style="color:#7a1f2b">${tk(i.price)}</b> × ${i.qty} = <b>${tk(i.price * i.qty)}</b></div>
-  <button onclick="cartQtyCh(${k},-1)">−</button><span style="padding:0 8px;font-weight:800">${i.qty}</span><button onclick="cartQtyCh(${k},1)">+</button>
-  <button class="btn-danger" onclick="cartRemove(${k})">Remove</button></div>`).join('')}
+  <button data-act="cartqty" data-k="${k}" data-v="-1">−</button><span style="padding:0 8px;font-weight:800">${i.qty}</span><button data-act="cartqty" data-k="${k}" data-v="1">+</button>
+  <button class="btn-danger" data-act="cartremove" data-k="${k}">Remove</button></div>`).join('')}
   <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin:16px 0"><span>Subtotal</span><span>${tk(cartTotal())}</span></div>
   <p style="color:#2e7d32;font-weight:700">🎉 ${(S.freeDeliveryMinPieces || 6)}+ পিস নিলে ডেলিভারি সম্পূর্ণ ফ্রি! (Now: ${cartQty()} pcs)</p>
-  <button class="btn-order-now" onclick="go('#/checkout')">Proceed to Checkout →</button></div>`;
+  <button class="btn-order-now" data-act="go" data-h="#/checkout">Proceed to Checkout →</button></div>`;
 }
 window.cartQtyCh = (k, d) => { cart[k].qty = Math.max(1, cart[k].qty + d); saveCart(); render(); };
 window.cartRemove = k => { cart.splice(k, 1); saveCart(); render(); };
@@ -257,7 +287,7 @@ function checkoutPage() {
   <form id="coForm">
   <div class="field"><label>Full Name *</label><input name="name" required value="${esc(me?.name || '')}"></div>
   <div class="field"><label>Mobile Number *</label><div class="phone-wrap"><span>+880</span><input name="phone" id="coPhone" required inputmode="tel" placeholder="1XXXXXXXXX" value="${esc((me?.phone || '').replace(/^0/, ''))}"></div><small style="color:#7a6a6e">Type 1XXXXXXXXX — +880 / 0 will be adjusted automatically.</small></div>
-  <div class="field"><label>Delivery Area *</label><select name="area" id="coArea" onchange="coRecalc()"><option value="insideDhaka">Inside Dhaka — ${tk(d.insideDhaka ?? 80)}</option><option value="suburban">Dhaka Sub-Urban — ${tk(d.suburban ?? 120)}</option><option value="outsideDhaka">Outside Dhaka — ${tk(d.outsideDhaka ?? 150)}</option></select></div>
+  <div class="field"><label>Delivery Area *</label><select name="area" id="coArea"><option value="insideDhaka">Inside Dhaka — ${tk(d.insideDhaka ?? 80)}</option><option value="suburban">Dhaka Sub-Urban — ${tk(d.suburban ?? 120)}</option><option value="outsideDhaka">Outside Dhaka — ${tk(d.outsideDhaka ?? 150)}</option></select></div>
   <div class="field"><label>Full Delivery Address *</label><textarea name="address" rows="3" required>${esc(me?.address || '')}</textarea></div>
   <div class="field"><label>Email (optional)</label><input name="email" type="email" value="${esc(me?.email || '')}"></div>
   <button class="btn-order-now" type="submit" id="coSubmit">✅ Confirm Order — ${tk(sub + charge)} (COD)</button>
@@ -321,14 +351,14 @@ function accountPage() {
     <form id="pwForm"><div class="field"><label>Current Password</label><input name="currentPassword" type="password" required></div>
     <div class="field"><label>New Password</label><input name="newPassword" type="password" required></div>
     <button class="btn-gold" type="submit">Change Password</button></form>
-    <br><button class="btn-danger" onclick="logout()">Logout</button></div>`;
+    <br><button class="btn-danger" data-act="logout">Logout</button></div>`;
     api('/api/auth/me').then(r => { $('#myOrders').innerHTML = '<h3 style="color:#7a1f2b">My Orders</h3>' + ((r.orders || []).length ? r.orders.map(o => `<div style="border-bottom:1px solid #f3e3e8;padding:10px 0"><b>${esc(o.invoice)}</b> — <span class="status-pill ${o.status}">${esc(o.status)}</span> — ${tk(o.total)} <a href="#/order/${o.id}" style="color:#7a1f2b;font-weight:700">Invoice →</a></div>`).join('') : '<p>No orders yet.</p>'); });
     $('#pfForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target); try { const r = await api('/api/auth/profile', { method: 'PUT', body: JSON.stringify({ name: fd.get('name'), email: fd.get('email'), address: fd.get('address') }) }); me = r.customer; toast('Profile saved ✓'); } catch (err) { toast(err.message); } };
     $('#pwForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target); try { await api('/api/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword: fd.get('currentPassword'), newPassword: fd.get('newPassword') }) }); toast('Password changed ✓'); e.target.reset(); } catch (err) { toast(err.message); } };
     return;
   }
   $('#app').innerHTML = `<div class="panel"><h2>👤 My Account</h2>
-  <div class="tabs"><button id="tabReg" class="active" onclick="authTab('reg')">Registration</button><button id="tabLog" onclick="authTab('log')">Login</button></div>
+  <div class="tabs"><button id="tabReg" class="active" data-act="authtab" data-v="reg">Registration</button><button id="tabLog" data-act="authtab" data-v="log">Login</button></div>
   <form id="regForm"><div class="field"><label>Full Name *</label><input name="name" required></div>
   <div class="field"><label>Mobile Number *</label><div class="phone-wrap"><span>+880</span><input name="phone" required inputmode="tel" placeholder="1XXXXXXXXX"></div></div>
   <div class="field"><label>Email (optional)</label><input name="email" type="email"></div>
