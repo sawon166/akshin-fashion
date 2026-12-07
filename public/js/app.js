@@ -119,8 +119,11 @@ function homePage() {
   ${CATS.slice(0, 3).map(c => { const list = PRODS.filter(p => p.categoryId === c.id); return list.length ? `<section><div class="sec-head"><h2>${esc(c.name)}</h2></div>${gridHTML(list.slice(0, 5))}<div class="view-more"><a href="#/category/${c.id}">View All →</a></div></section>` : ''; }).join('')}
   <section><div class="sec-head"><h2>All Products</h2></div>${gridHTML(PRODS)}</section>
   ${wide ? `<section><div class="wide-banner" onclick="bannerClick('${esc(wide.link || '')}')" style="cursor:pointer"><img src="${esc(wide.image)}" alt="${esc(wide.title)}"><span class="t"><b>${esc(wide.title)}</b>${esc(wide.subtitle || '')}</span></div></section>` : ''}
+  <section class="reviews"><div class="sec-head"><h2>💬 Customer Reviews</h2><p>আমাদের কাস্টমাররা যা বললেন</p></div><div id="revBox"></div>
+    <form class="rev-form" id="revForm"><input name="name" placeholder="আপনার নাম *" required><select name="stars"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select>
+    <textarea name="text" rows="2" placeholder="আপনার রিভিউ লিখুন... *" required></textarea><button class="btn-gold" type="submit" style="grid-column:1/-1">রিভিউ জমা দিন ✓</button></form></section>
   <section><div class="support">${(S.supportItems || [{ icon: '🚚', title: 'Fast Delivery', text: 'Inside Dhaka ৳80 / Outside ৳150 • 6+ FREE' }, { icon: '💵', title: 'Cash on Delivery', text: 'Pay when you receive your order' }, { icon: '💬', title: 'Easy Support', text: 'Message us on Facebook / WhatsApp' }]).map(x => `<div>${esc(x.icon)} <b>${esc(x.title)}</b><span>${esc(x.text)}</span></div>`).join('')}</div></section>`;
-  startHero(); startCountdown();
+  renderReviews(); startHero(); startCountdown();
 }
 window.bannerClick = l => { if (l) { if (l.startsWith('#')) location.hash = l.slice(1); else location.href = l; } /* no link = nowhere */ };
 window.bannerGo = i => { const b = BANNERS.filter(x => x.type === 'hero')[i]; if (b && b.link) bannerClick(b.link); };
@@ -341,4 +344,49 @@ function accountPage() {
     try { const r = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ login: fd.get('login'), password: fd.get('password') }) }); me = r.customer; toast('Logged in ✓'); render(); } catch (err) { toast(err.message); } };
 }
 window.logout = async () => { await api('/api/auth/logout', { method: 'POST' }); me = null; toast('Logged out'); render(); };
+// ---------- customer reviews (free, stored in visitor's browser) ----------
+const SAMPLE_REVIEWS = [
+  { name: 'Fatema Begum', stars: 5, text: 'সালোয়ারটা খুব সুন্দর, কাপড় সুতি আর নরম। ২০০ টাকায় এত ভালো হবে ভাবিনি!' },
+  { name: 'Nusrat Jahan', stars: 5, text: 'লাল প্লাজুটা নিয়েছি, কালার একদম ছবির মতো। ডেলিভারি ২ দিনে পেয়ে গেছি।' },
+  { name: 'Rina Akter', stars: 4, text: 'Cash on Delivery থাকায় নিশ্চিন্তে অর্ডার করেছি। সাইজ ঠিকঠাক এসেছে।' },
+  { name: 'Shamima Khatun', stars: 5, text: '৬ পিস নিয়েছি, ডেলিভারি ফ্রি পেয়েছি। সবাইকে বলেছি Akshin Fashion থেকে নিতে।' }
+];
+function getReviews() { try { return JSON.parse(localStorage.getItem('akshin_reviews') || 'null') || SAMPLE_REVIEWS; } catch (e) { return SAMPLE_REVIEWS; } }
+function renderReviews() {
+  const box = $('#revBox'); if (!box) return;
+  const list = getReviews();
+  const avg = (list.reduce((s, r) => s + r.stars, 0) / list.length).toFixed(1);
+  box.innerHTML = `<div class="rev-summary"><b>${avg} ★</b><br><span style="color:#7a6a6e">${list.length}টি রিভিউ • গড় রেটিং</span></div>
+  <div class="rev-grid">${list.map(r => `<div class="rev-card"><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span><b>${esc(r.name)}</b><p>${esc(r.text)}</p></div>`).join('')}</div>`;
+  const f = $('#revForm'); if (f) f.onsubmit = e => { e.preventDefault(); const fd = new FormData(e.target);
+    const list2 = getReviews(); list2.unshift({ name: fd.get('name'), stars: Number(fd.get('stars')), text: fd.get('text') });
+    localStorage.setItem('akshin_reviews', JSON.stringify(list2)); renderReviews(); toast('ধন্যবাদ! আপনার রিভিউ জমা হয়েছে ✓'); e.target.reset(); };
+}
+// ---------- Live Support AI Chat (free, rule-based, no paid API) ----------
+function chatAnswer(q) {
+  const t = String(q || '').toLowerCase();
+  const d = (S && S.delivery) || {}; const freeMin = (S && S.freeDeliveryMinPieces) || 6;
+  if (/দাম|price|কত|টাকা|200|২০০/.test(t)) return 'সালোয়ার মাত্র ২০০ টাকা পিস (আগের দাম ৩০০ টাকা)। ৪ কালার: লাল, কালো, সাদা, নেভি ব্লু।';
+  if (/কালার|color|colour|রং/.test(t)) return '৪টি কালার আছে: লাল, কালো, সাদা ও নেভি ব্লু। সবগুলোই সুতি, রেডি-মেড।';
+  if (/কাট|cut|প্লাজু|প্যান্ট|palazzo|pant/.test(t)) return '২টি কাট আছে: সুতি প্লাজু ও সুতি প্যান্ট কাট — দুটোরই দাম একই, ২০০ টাকা পিস।';
+  if (/ডেলিভারি|delivery|পৌঁছ|কবে|সময়|দিন/.test(t)) return `ডেলিভারি: ঢাকার ভিতরে ${d.insideDhaka ?? 80} টাকা, সাব-আরবান ${d.suburban ?? 120} টাকা, ঢাকার বাইরে ${d.outsideDhaka ?? 150} টাকা। ${freeMin}+ পিস নিলে ডেলিভারি সম্পূর্ণ ফ্রি! সাধারণত ২-৩ দিনে পৌঁছে যায়।`;
+  if (/cod|ক্যাশ|নগদ|পেমেন্ট|payment|টাকা দেব/.test(t)) return 'Cash on Delivery (COD) — পণ্য হাতে পেয়ে তারপর টাকা দেবেন। অনলাইনে আগে টাকা দিতে হয় না।';
+  if (/অর্ডার|order|কিনব|কিনতে/.test(t)) return 'অর্ডার করতে: পছন্দের সালোয়ারে Order Now চাপুন → নাম, মোবাইল (+880), ঠিকানা ও ডেলিভারি এরিয়া লিখুন → Confirm Order চাপুন। আমরা কল করে কনফার্ম করবো।';
+  if (/ট্র্যাক|track|অর্ডার.*কোথায়|স্ট্যাটাস|status/.test(t)) return 'Track Order-এ গিয়ে অর্ডারের মোবাইল নম্বর (+880 ছাড়া 1XXXXXXXXX) লিখলেই আপনার অর্ডারের অবস্থা দেখতে পাবেন।';
+  if (/সাইজ|size|মাপ/.test(t)) return 'সাইজ সিলেক্ট করুন (বডির মাপ ইঞ্চিতে) — যেমন 38 সিলেক্ট করলে বডির মাপ 38 ইঞ্চি। প্রোডাক্ট পেজে Size Chart বাটনও আছে।';
+  if (/হ্যালো|hello|hi|সালাম|আসসালামু/.test(t)) return 'আসসালামু আলাইকুম! Akshin Fashion-এ স্বাগতম 🌸 দাম, কালার, ডেলিভারি বা অর্ডার — যেকোনো প্রশ্ন করুন।';
+  return 'দুঃখিত, বুঝতে পারিনি। দাম, কালার, ডেলিভারি, অর্ডার বা Track Order — এগুলো নিয়ে জিজ্ঞেস করুন। অথবা WhatsApp-এ মানুষের সাথে কথা বলুন।';
+}
+function chatSay(text, who) { const b = $('#chatBody'); if (!b) return; const d = document.createElement('div'); d.className = 'chat-msg ' + who; d.textContent = text; b.appendChild(d); b.scrollTop = b.scrollHeight; }
+function initChat() {
+  const fab = $('#chatFab'), panel = $('#chatPanel'); if (!fab || !panel) return;
+  $('#chatWa').href = S && S.whatsapp ? 'https://wa.me/' + S.whatsapp : '#';
+  fab.onclick = () => { const open = panel.style.display !== 'none'; panel.style.display = open ? 'none' : 'block'; if (!open && !$('#chatBody').children.length) chatSay('আসসালামু আলাইকুম! আমি Akshin Fashion-এর AI সহকারী 🌸\nদাম, কালার, ডেলিভারি, অর্ডার বা Track Order — যেকোনো প্রশ্ন করুন।', 'bot'); };
+  $('#chatClose').onclick = () => panel.style.display = 'none';
+  const quick = ['দাম কত?', 'কালার কী কী?', 'ডেলিভারি চার্জ?', 'অর্ডার করবো কীভাবে?', 'Track Order'];
+  $('#chatQuick').innerHTML = quick.map(q => `<button type="button">${q}</button>`).join('');
+  $('#chatQuick').querySelectorAll('button').forEach(b => b.onclick = () => { chatSay(b.textContent, 'user'); setTimeout(() => chatSay(chatAnswer(b.textContent), 'bot'), 300); });
+  $('#chatForm').onsubmit = e => { e.preventDefault(); const v = $('#chatInput').value.trim(); if (!v) return; chatSay(v, 'user'); $('#chatInput').value = ''; setTimeout(() => chatSay(chatAnswer(v), 'bot'), 300); };
+}
 boot();
+initChat();

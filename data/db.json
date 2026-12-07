@@ -83,99 +83,6 @@
           "name": "Ready-Made Salwar"
         }
       ]
-    },
-    {
-      "color": "#8b1e3f",
-      "id": "cat-three-piece",
-      "image": "/images/cat-three-piece.svg",
-      "name": "Three Piece",
-      "order": 2,
-      "subcategories": [
-        {
-          "id": "sub-cotton",
-          "name": "Cotton Three Piece"
-        },
-        {
-          "id": "sub-georgette",
-          "name": "Georgette Three Piece"
-        },
-        {
-          "id": "sub-printed",
-          "name": "Printed Three Piece"
-        }
-      ]
-    },
-    {
-      "color": "#7a1f2b",
-      "id": "cat-saree",
-      "image": "/images/cat-saree.svg",
-      "name": "Saree",
-      "order": 3,
-      "subcategories": [
-        {
-          "id": "sub-jamdani",
-          "name": "Jamdani"
-        },
-        {
-          "id": "sub-silk",
-          "name": "Silk Saree"
-        },
-        {
-          "id": "sub-cotton-saree",
-          "name": "Cotton Saree"
-        }
-      ]
-    },
-    {
-      "color": "#ad1457",
-      "id": "cat-kurti",
-      "image": "/images/cat-kurti.svg",
-      "name": "Kurti",
-      "order": 4,
-      "subcategories": [
-        {
-          "id": "sub-long-kurti",
-          "name": "Long Kurti"
-        },
-        {
-          "id": "sub-short-kurti",
-          "name": "Short Kurti"
-        }
-      ]
-    },
-    {
-      "color": "#6d1b2e",
-      "id": "cat-lehenga",
-      "image": "/images/cat-lehenga.svg",
-      "name": "Lehenga",
-      "order": 5,
-      "subcategories": [
-        {
-          "id": "sub-bridal",
-          "name": "Bridal Lehenga"
-        },
-        {
-          "id": "sub-party",
-          "name": "Party Lehenga"
-        }
-      ]
-    },
-    {
-      "color": "#880e4f",
-      "id": "cat-hijab",
-      "image": "/images/cat-hijab.svg",
-      "name": "Hijab & Dupatta",
-      "order": 6,
-      "subcategories": [
-        {
-          "id": "sub-hijab",
-          "name": "Hijab"
-        },
-        {
-          "id": "sub-dupatta",
-          "name": "Dupatta"
-        }
-      ]
     }
   ],
   "customers": [],
@@ -262,7 +169,7 @@
         }
       ],
       "createdAt": "2026-12-03",
-      "description": "Ready-made সুতি সালোয়ার — সুতি প্লাজু (palazzo, wide-leg flowy). Soft cotton, hand-stitching quality, comfortable fit. 200 tk/piece, Cash on Delivery. 6+ pieces = FREE delivery.",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
       "featured": true,
       "flashSale": true,
       "id": "p-salwar-plazo",
@@ -285,7 +192,7 @@
         }
       ],
       "name": "Ready-Made Cotton Salwar — সুতি প্লাজু",
-      "oldPrice": 280,
+      "oldPrice": 300,
       "price": 200,
       "sizeChartImage": "",
       "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
@@ -319,7 +226,7 @@
         }
       ],
       "createdAt": "2026-12-03",
-      "description": "Ready-made সুতি সালোয়ার — সুতি প্যান্ট কাট (straight pant style). Soft cotton, hand-stitching quality, comfortable fit. 200 tk/piece, Cash on Delivery. 6+ pieces = FREE delivery.",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
       "featured": true,
       "flashSale": true,
       "id": "p-salwar-pant",
@@ -342,7 +249,7 @@
         }
       ],
       "name": "Ready-Made Cotton Salwar — সুতি প্যান্ট কাট",
-      "oldPrice": 280,
+      "oldPrice": 300,
       "price": 200,
       "sizeChartImage": "",
       "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
@@ -376,7 +283,7 @@
         }
       ],
       "createdAt": "2026-12-03",
-      "description": "Ready-made সুতি সালোয়ার — সুতি প্লাজু. Soft cotton, hand-stitching quality, comfortable fit. 200 tk/piece, Cash on Delivery. 6+ pieces = FREE delivery.",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
       "featured": true,
       "flashSale": false,
       "id": "p-salwar-plazo-red",
@@ -399,7 +306,7 @@
         }
       ],
       "name": "Ready-Made Salwar — প্লাজু, লাল",
-      "oldPrice": 280,
+      "oldPrice": 300,
       "price": 200,
       "sizeChartImage": "",
       "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
@@ -433,7 +340,7 @@
         }
       ],
       "createdAt": "2026-12-03",
-      "description": "Ready-made সুতি সালোয়ার — সুতি প্যান্ট কাট. Soft cotton, hand-stitching quality, comfortable fit. 200 tk/piece, Cash on Delivery. 6+ pieces = FREE delivery.",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
       "featured": true,
       "flashSale": false,
       "id": "p-salwar-pant-black",
@@ -456,7 +363,7 @@
         }
       ],
       "name": "Ready-Made Salwar — প্যান্ট কাট, কালো",
-      "oldPrice": 280,
+      "oldPrice": 300,
       "price": 200,
       "sizeChartImage": "",
       "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
@@ -468,413 +375,6 @@
       "sold": 165,
       "stock": 75,
       "subcategoryId": "sub-pant"
-    },
-    {
-      "categoryId": "cat-three-piece",
-      "colors": [
-        {
-          "hex": "#e75480",
-          "name": "Rose Pink"
-        },
-        {
-          "hex": "#7a1f2b",
-          "name": "Maroon"
-        },
-        {
-          "hex": "#222222",
-          "name": "Black"
-        }
-      ],
-      "createdAt": "2026-12-01",
-      "description": "Soft premium cotton three piece with embroidered kameez, matching salwar and printed dupatta. Comfortable for daily wear and occasions.",
-      "featured": true,
-      "flashSale": true,
-      "id": "p1",
-      "images": [
-        {
-          "color": "Rose Pink",
-          "url": "/images/p1.svg"
-        },
-        {
-          "color": "Maroon",
-          "url": "/images/p1-maroon.svg"
-        },
-        {
-          "color": "Black",
-          "url": "/images/p1-black.svg"
-        }
-      ],
-      "name": "Premium Cotton Three Piece — Rose Pink",
-      "oldPrice": 1650,
-      "price": 1250,
-      "sizeChartImage": "",
-      "sizeChartText": "34 = Body 34 inch | 36 = Body 36 inch | 38 = Body 38 inch | 40 = Body 40 inch | 42 = Body 42 inch | 44 = Body 44 inch. Length: Kameez 44 inch, Salwar 38 inch.",
-      "sizes": [
-        "34",
-        "36",
-        "38",
-        "40",
-        "42",
-        "44"
-      ],
-      "sold": 128,
-      "stock": 42,
-      "subcategoryId": "sub-cotton"
-    },
-    {
-      "categoryId": "cat-three-piece",
-      "colors": [
-        {
-          "hex": "#7a1f2b",
-          "name": "Maroon"
-        },
-        {
-          "hex": "#1a2a5e",
-          "name": "Navy"
-        }
-      ],
-      "createdAt": "2026-12-01",
-      "description": "Elegant georgette party three piece with stone work. Perfect for weddings and festive occasions.",
-      "featured": true,
-      "flashSale": true,
-      "id": "p2",
-      "images": [
-        {
-          "color": "Maroon",
-          "url": "/images/p2.svg"
-        },
-        {
-          "color": "Navy",
-          "url": "/images/p2-navy.svg"
-        }
-      ],
-      "name": "Georgette Party Three Piece — Maroon",
-      "oldPrice": 2400,
-      "price": 1850,
-      "sizeChartImage": "",
-      "sizeChartText": "36 = Body 36 inch | 38 = Body 38 inch | 40 = Body 40 inch | 42 = Body 42 inch.",
-      "sizes": [
-        "36",
-        "38",
-        "40",
-        "42"
-      ],
-      "sold": 86,
-      "stock": 25,
-      "subcategoryId": "sub-georgette"
-    },
-    {
-      "categoryId": "cat-three-piece",
-      "colors": [
-        {
-          "hex": "#0f766e",
-          "name": "Teal"
-        },
-        {
-          "hex": "#d97706",
-          "name": "Mustard"
-        }
-      ],
-      "createdAt": "2026-12-02",
-      "description": "Beautiful floral printed cotton three piece — light, breathable and easy to wash.",
-      "featured": true,
-      "flashSale": false,
-      "id": "p3",
-      "images": [
-        {
-          "color": "Teal",
-          "url": "/images/p3.svg"
-        },
-        {
-          "color": "Mustard",
-          "url": "/images/p3-mustard.svg"
-        }
-      ],
-      "name": "Printed Cotton Three Piece — Floral",
-      "oldPrice": 1250,
-      "price": 950,
-      "sizeChartImage": "",
-      "sizeChartText": "34 = Body 34 inch | 36 = Body 36 inch | 38 = Body 38 inch | 40 = Body 40 inch | 42 = Body 42 inch.",
-      "sizes": [
-        "34",
-        "36",
-        "38",
-        "40",
-        "42"
-      ],
-      "sold": 210,
-      "stock": 60,
-      "subcategoryId": "sub-printed"
-    },
-    {
-      "categoryId": "cat-saree",
-      "colors": [
-        {
-          "hex": "#c62828",
-          "name": "Red"
-        },
-        {
-          "hex": "#7a1f2b",
-          "name": "Maroon"
-        }
-      ],
-      "createdAt": "2026-12-01",
-      "description": "Handloom Jamdani saree with traditional motifs. Blouse piece included.",
-      "featured": true,
-      "flashSale": true,
-      "id": "p6",
-      "images": [
-        {
-          "color": "Red",
-          "url": "/images/p6.svg"
-        },
-        {
-          "color": "Maroon",
-          "url": "/images/p6-maroon.svg"
-        }
-      ],
-      "name": "Jamdani Saree — Classic Red",
-      "oldPrice": 4200,
-      "price": 3200,
-      "sizeChartImage": "",
-      "sizeChartText": "Saree length 5.5 metre + blouse piece 0.9 metre. Free size.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sold": 42,
-      "stock": 15,
-      "subcategoryId": "sub-jamdani"
-    },
-    {
-      "categoryId": "cat-saree",
-      "colors": [
-        {
-          "hex": "#d4a373",
-          "name": "Rose Gold"
-        },
-        {
-          "hex": "#222222",
-          "name": "Black"
-        }
-      ],
-      "createdAt": "2026-12-02",
-      "description": "Soft silk saree with zari border — graceful drape for any occasion.",
-      "featured": true,
-      "flashSale": false,
-      "id": "p7",
-      "images": [
-        {
-          "color": "Rose Gold",
-          "url": "/images/p7.svg"
-        },
-        {
-          "color": "Black",
-          "url": "/images/p7-black.svg"
-        }
-      ],
-      "name": "Silk Saree — Rose Gold",
-      "oldPrice": 3100,
-      "price": 2450,
-      "sizeChartImage": "",
-      "sizeChartText": "Saree length 5.5 metre + blouse piece. Free size.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sold": 58,
-      "stock": 20,
-      "subcategoryId": "sub-silk"
-    },
-    {
-      "categoryId": "cat-kurti",
-      "colors": [
-        {
-          "hex": "#f472b6",
-          "name": "Pink"
-        },
-        {
-          "hex": "#15803d",
-          "name": "Green"
-        },
-        {
-          "hex": "#222222",
-          "name": "Black"
-        }
-      ],
-      "createdAt": "2026-12-02",
-      "description": "Comfortable long cotton kurti for everyday wear — breathable, easy wash.",
-      "featured": false,
-      "flashSale": false,
-      "id": "p8",
-      "images": [
-        {
-          "color": "Pink",
-          "url": "/images/p8.svg"
-        },
-        {
-          "color": "Green",
-          "url": "/images/p8-green.svg"
-        }
-      ],
-      "name": "Long Cotton Kurti — Everyday",
-      "oldPrice": 980,
-      "price": 750,
-      "sizeChartImage": "",
-      "sizeChartText": "36 = Body 36 inch | 38 = Body 38 inch | 40 = Body 40 inch | 42 = Body 42 inch | 44 = Body 44 inch.",
-      "sizes": [
-        "36",
-        "38",
-        "40",
-        "42",
-        "44"
-      ],
-      "sold": 175,
-      "stock": 55,
-      "subcategoryId": "sub-long-kurti"
-    },
-    {
-      "categoryId": "cat-lehenga",
-      "colors": [
-        {
-          "hex": "#7a1f2b",
-          "name": "Maroon"
-        },
-        {
-          "hex": "#c62828",
-          "name": "Red"
-        }
-      ],
-      "createdAt": "2026-12-01",
-      "description": "Stunning bridal lehenga with heavy embroidery and gold zari work.",
-      "featured": true,
-      "flashSale": false,
-      "id": "p9",
-      "images": [
-        {
-          "color": "Maroon",
-          "url": "/images/p9.svg"
-        }
-      ],
-      "name": "Bridal Lehenga — Maroon & Gold",
-      "oldPrice": 11000,
-      "price": 8500,
-      "sizeChartImage": "",
-      "sizeChartText": "38 = Body 38 inch | 40 = Body 40 inch | 42 = Body 42 inch. Lehenga length 42 inch.",
-      "sizes": [
-        "38",
-        "40",
-        "42"
-      ],
-      "sold": 12,
-      "stock": 8,
-      "subcategoryId": "sub-bridal"
-    },
-    {
-      "categoryId": "cat-lehenga",
-      "colors": [
-        {
-          "hex": "#e75480",
-          "name": "Rose Pink"
-        }
-      ],
-      "createdAt": "2026-12-02",
-      "description": "Light party lehenga — elegant, comfortable and photo-ready.",
-      "featured": false,
-      "flashSale": true,
-      "id": "p10",
-      "images": [
-        {
-          "color": "Rose Pink",
-          "url": "/images/p10.svg"
-        }
-      ],
-      "name": "Party Lehenga — Rose Pink",
-      "oldPrice": 5500,
-      "price": 4200,
-      "sizeChartImage": "",
-      "sizeChartText": "36 = Body 36 inch | 38 = Body 38 inch | 40 = Body 40 inch | 42 = Body 42 inch.",
-      "sizes": [
-        "36",
-        "38",
-        "40",
-        "42"
-      ],
-      "sold": 28,
-      "stock": 12,
-      "subcategoryId": "sub-party"
-    },
-    {
-      "categoryId": "cat-hijab",
-      "colors": [
-        {
-          "hex": "#222222",
-          "name": "Black"
-        },
-        {
-          "hex": "#7a1f2b",
-          "name": "Maroon"
-        },
-        {
-          "hex": "#d4a373",
-          "name": "Beige"
-        }
-      ],
-      "createdAt": "2026-12-02",
-      "description": "Soft chiffon hijab — non-slip, breathable, large size for full coverage.",
-      "featured": false,
-      "flashSale": false,
-      "id": "p11",
-      "images": [
-        {
-          "color": "Black",
-          "url": "/images/p11.svg"
-        }
-      ],
-      "name": "Premium Hijab — Chiffon",
-      "oldPrice": 450,
-      "price": 350,
-      "sizeChartImage": "",
-      "sizeChartText": "Length 72 inch x Width 30 inch. Free size.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sold": 190,
-      "stock": 80,
-      "subcategoryId": "sub-hijab"
-    },
-    {
-      "categoryId": "cat-saree",
-      "colors": [
-        {
-          "hex": "#1e40af",
-          "name": "Blue"
-        },
-        {
-          "hex": "#15803d",
-          "name": "Green"
-        }
-      ],
-      "createdAt": "2026-12-02",
-      "description": "Light cotton saree for daily wear — soft, comfortable, easy to drape.",
-      "featured": false,
-      "flashSale": false,
-      "id": "p12",
-      "images": [
-        {
-          "color": "Blue",
-          "url": "/images/p12.svg"
-        }
-      ],
-      "name": "Cotton Saree — Daily Wear",
-      "oldPrice": 1500,
-      "price": 1150,
-      "sizeChartImage": "",
-      "sizeChartText": "Saree length 5.5 metre + blouse piece. Free size.",
-      "sizes": [
-        "Free Size"
-      ],
-      "sold": 96,
-      "stock": 35,
-      "subcategoryId": "sub-cotton-saree"
     }
   ],
   "settings": {
