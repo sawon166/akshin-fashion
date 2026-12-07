@@ -4,7 +4,7 @@
     {
       "active": true,
       "id": "hero-1",
-      "image": "/images/banner-hero-1.svg",
+      "image": "/images/banner-hero-salwar.jpg",
       "link": "#/category/cat-salwar",
       "order": 1,
       "subtitle": "সুতি প্লাজু ও সুতি প্যান্ট কাট • ৪টি কালার • Cash on Delivery",
@@ -14,7 +14,7 @@
     {
       "active": true,
       "id": "hero-2",
-      "image": "/images/banner-hero-2.svg",
+      "image": "/images/banner-hero-free.jpg",
       "link": "#/product/p-salwar-plazo-red",
       "order": 2,
       "subtitle": "সারা দেশে Cash on Delivery — অর্ডার করুন আজই",
@@ -24,7 +24,7 @@
     {
       "active": true,
       "id": "hero-3",
-      "image": "/images/banner-hero-3.svg",
+      "image": "/images/p-salwar-red-plazo.jpg",
       "link": "#/product/p-salwar-pant-red",
       "order": 3,
       "subtitle": "আরামদায়ক রেডি-মেড সালোয়ার — প্রতিদিনের জন্য",
@@ -34,7 +34,7 @@
     {
       "active": true,
       "id": "side-1",
-      "image": "/images/banner-side-1.svg",
+      "image": "/images/banner-side-plazo.jpg",
       "link": "#/category/cat-salwar",
       "order": 1,
       "subtitle": "নরম কাপড় • আরামদায়ক ফিট",
@@ -44,7 +44,7 @@
     {
       "active": true,
       "id": "side-2",
-      "image": "/images/banner-side-2.svg",
+      "image": "/images/banner-side-pant.jpg",
       "link": "#/product/p-salwar-pant-red",
       "order": 2,
       "subtitle": "স্ট্রেইট কাট • প্রিমিয়াম সুতি",
@@ -54,7 +54,7 @@
     {
       "active": true,
       "id": "wide-1",
-      "image": "/images/banner-wide-1.svg",
+      "image": "/images/banner-hero-free.jpg",
       "link": "#/category/cat-salwar",
       "order": 1,
       "subtitle": "Cash on Delivery — All Over Bangladesh",
@@ -628,7 +628,7 @@
       "suburban": "Dhaka Sub-Urban"
     },
     "email": "akshinfashion@gmail.com",
-    "facebook": "https://www.facebook.com/akshinfashion",
+    "facebook": "https://www.facebook.com/profile.php?id=61595225241025",
     "flashSaleEndsAt": "2026-12-28T23:59:59+06:00",
     "footerText": "Akshin Fashion — ready-made cotton salwars (সুতি প্লাজু ও সুতি প্যান্ট কাট), 200 tk/piece, Cash on Delivery all over Bangladesh. 6+ pieces = FREE delivery.",
     "hotDealEndsAt": "2026-12-28T23:59:59+06:00",
