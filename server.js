@@ -17,6 +17,7 @@ const bcrypt = require('bcryptjs');
 const session = require('express-session');
 const multer = require('multer');
 const helmet = require('helmet');
+const speakeasy = require('speakeasy');
 const rateLimit = require('express-rate-limit');
 
 const app = express();
@@ -179,6 +180,8 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'same-origin' },
   referrerPolicy: { policy: 'no-referrer' },
 }));
+// Permissions-Policy is not part of helmet v8 — set it directly.
+app.use((req, res, next) => { res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()'); next(); });
 // Small bodies: JSON payloads are only form data (uploads go via multipart)
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
@@ -187,9 +190,11 @@ app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 const apiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many requests — please try again later' } });
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many login attempts — please try again in 15 minutes' } });
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many login attempts — please try again in 15 minutes' } });
+const orderLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many orders — please try again later' } });
 app.use('/api/', apiLimiter);
 
 app.use(session({
+  name: 'akshin.sid',
   secret: SESSION_SECRET,
   resave: false, saveUninitialized: false, rolling: true,
   cookie: { maxAge: 2 * 60 * 60 * 1000, httpOnly: true, sameSite: 'lax', secure: IS_PROD },
@@ -258,7 +263,7 @@ app.get('/api/products/:id', (req, res) => {
 });
 
 // Orders — COD only. Prices/totals are always computed server-side from the DB.
-app.post('/api/orders', (req, res) => {
+app.post('/api/orders', orderLimiter, (req, res) => {
   const { name, phone, email, address, area, items, note } = req.body || {};
   const cleanName = cleanText(name, 100);
   const cleanPhone = normPhone(phone || '');
@@ -365,7 +370,7 @@ app.get('/api/auth/me', (req, res) => {
   res.json({ customer: publicCustomer(c), orders });
 });
 app.post('/api/auth/logout', (req, res) => {
-  req.session.destroy(() => { res.clearCookie('connect.sid'); res.json({ ok: true }); });
+  req.session.destroy(() => { res.clearCookie('akshin.sid'); res.json({ ok: true }); });
 });
 app.put('/api/auth/profile', (req, res) => {
   const c = (db.customers || []).find(x => x.id === req.session.customerId);
@@ -398,6 +403,14 @@ app.post('/api/admin/login', loginLimiter, async (req, res) => {
   const a = (db.admins || []).find(x => x.email.toLowerCase() === key);
   const ok = a ? await bcrypt.compare(password || '', a.passwordHash) : false;
   if (!ok) { recordFailedLogin('admin', key); return res.status(400).json({ error: 'Invalid admin credentials' }); }
+  // Admin 2FA (TOTP): when enabled, a valid 6-digit authenticator code is
+  // required too. Wrong/missing code uses the same generic error as a wrong
+  // password, and counts as a failed login (lockout applies).
+  if (a.totpEnabled) {
+    const token = cleanText((req.body || {}).token, 20).replace(/\s/g, '');
+    const okTotp = token && a.totpSecret && speakeasy.totp.verify({ secret: a.totpSecret, encoding: 'base32', token, window: 1 });
+    if (!okTotp) { recordFailedLogin('admin', key); return res.status(400).json({ error: 'Invalid admin credentials' }); }
+  }
   clearLockout('admin', key);
   await regenerateSession(req);
   req.session.adminId = a.id; req.session.lastActivity = Date.now();
@@ -409,7 +422,7 @@ app.get('/api/admin/me', (req, res) => {
   res.json({ admin: publicAdmin(a) });
 });
 app.post('/api/admin/logout', (req, res) => {
-  req.session.destroy(() => { res.clearCookie('connect.sid'); res.json({ ok: true }); });
+  req.session.destroy(() => { res.clearCookie('akshin.sid'); res.json({ ok: true }); });
 });
 app.post('/api/admin/change-password', requireAdmin, async (req, res) => {
   const a = (db.admins || []).find(x => x.id === req.session.adminId);
@@ -418,6 +431,39 @@ app.post('/api/admin/change-password', requireAdmin, async (req, res) => {
   if (!strongPassword(newPassword)) return res.status(400).json({ error: PASSWORD_HINT });
   if (newPassword === currentPassword) return res.status(400).json({ error: 'New password must be different from the current one' });
   a.passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS); saveDb(); res.json({ ok: true });
+});
+
+// ---------- ADMIN 2FA (TOTP, admin only) ----------
+// Setup: generates a secret, keeps it TEMPORARILY in the session until the
+// admin proves they added it to their authenticator app. The secret is only
+// ever returned by this one endpoint — never in login/me responses.
+app.get('/api/admin/2fa/status', requireAdmin, (req, res) => {
+  const a = (db.admins || []).find(x => x.id === req.session.adminId);
+  res.json({ enabled: !!(a && a.totpEnabled) });
+});
+app.get('/api/admin/2fa/setup', requireAdmin, (req, res) => {
+  const a = (db.admins || []).find(x => x.id === req.session.adminId);
+  const secret = speakeasy.generateSecret({ name: 'Akshin Fashion', account: a.email, length: 20 });
+  req.session.pendingTotpSecret = secret.base32;
+  res.json({ secret: secret.base32, otpauth_url: secret.otpauth_url });
+});
+app.post('/api/admin/2fa/enable', requireAdmin, (req, res) => {
+  const a = (db.admins || []).find(x => x.id === req.session.adminId);
+  const pending = req.session.pendingTotpSecret;
+  const token = cleanText((req.body || {}).token, 20).replace(/\s/g, '');
+  if (!pending || !token) return res.status(400).json({ error: 'Start setup first, then enter the 6-digit code from your authenticator app' });
+  const ok = speakeasy.totp.verify({ secret: pending, encoding: 'base32', token, window: 1 });
+  if (!ok) return res.status(400).json({ error: 'Invalid code — check your authenticator app and try again' });
+  a.totpSecret = pending; a.totpEnabled = true;
+  delete req.session.pendingTotpSecret;
+  saveDb(); res.json({ ok: true });
+});
+app.post('/api/admin/2fa/disable', requireAdmin, async (req, res) => {
+  const a = (db.admins || []).find(x => x.id === req.session.adminId);
+  const { password } = req.body || {};
+  if (!await bcrypt.compare(password || '', a.passwordHash)) return res.status(400).json({ error: 'Current password wrong' });
+  delete a.totpSecret; a.totpEnabled = false;
+  saveDb(); res.json({ ok: true });
 });
 
 // ---------- ADMIN API ----------

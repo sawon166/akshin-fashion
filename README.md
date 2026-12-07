@@ -133,8 +133,10 @@ promise it is "unhackable"**, and this one does not. What is in place:
 
 - **Headers (helmet):** Content-Security-Policy (self-only scripts/styles/
   images), HSTS, X-Frame-Options DENY, nosniff, no-referrer, no `X-Powered-By`.
+  A Permissions-Policy header disables camera/microphone/geolocation.
 - **Brute-force protection:** rate limits on all `/api/` routes, stricter
-  limits on login/register, plus **account lockout — 5 failed logins lock
+  limits on login/register and on order creation (30 orders / 15 min / IP),
+  plus **account lockout — 5 failed logins lock
   that account for 15 minutes** (admin + customer).
 - **Passwords:** bcrypt with 12 rounds; strong policy everywhere (min 8
   chars, upper + lower + digit + symbol) for admin and customer passwords.
@@ -143,6 +145,11 @@ promise it is "unhackable"**, and this one does not. What is in place:
 - **Sessions:** regenerated on every login (no session fixation), httpOnly +
   sameSite=lax cookies, `secure` cookies in production, 2-hour absolute
   lifetime with **30-minute inactivity logout**, logout destroys the session.
+  The session cookie is named `akshin.sid` (not the default `connect.sid`).
+- **Admin 2FA (TOTP):** the admin can enable two-factor authentication in
+  Admin → Settings. Login then needs a 6-digit code from an authenticator
+  app (Google Authenticator / Authy) as well as the password; the TOTP
+  secret is stored server-side only and is never returned by any API.
 - **Secrets:** `SESSION_SECRET` must come from env — the server **refuses to
   start in production without it**. There is **no default admin password**;
   the admin is created only from a strong `ADMIN_PASSWORD` env var.

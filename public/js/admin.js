@@ -25,6 +25,7 @@ document.addEventListener('click', e => {
   if (act === 'view-order') return viewOrder(id);
   if (act === 'close-modal') return closeModal();
   if (act === 'upload-img') return uploadImg();
+  if (act === '2fa-setup') return setup2fa();
 });
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-act="set-status"]');
@@ -41,9 +42,10 @@ function showLogin() {
   <p style="color:#7a6a6e">Log in with the admin email and password set in the hosting env vars (ADMIN_EMAIL / ADMIN_PASSWORD).</p>
   <form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" required value="admin@akshin.com"></div>
   <div class="field"><label>Password</label><input name="password" type="password" required></div>
+  <div class="field"><label>Authenticator Code <small style="color:#7a6a6e">(only if 2FA is on)</small></label><input name="token" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>
   <button class="btn" type="submit" style="width:100%">Login</button></form></div>`;
   $('#loginForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
-    try { await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ email: fd.get('email'), password: fd.get('password') }) }); $('#adminNav').style.display = ''; render(); }
+    try { await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ email: fd.get('email'), password: fd.get('password'), token: fd.get('token') || undefined }) }); $('#adminNav').style.display = ''; render(); }
     catch (err) { toast(err.message); } };
 }
 window.adminLogout = async () => { await api('/api/admin/logout', { method: 'POST' }); $('#adminNav').style.display = 'none'; showLogin(); };
@@ -118,14 +120,48 @@ async function render() {
     <h3 style="color:#7a1f2b;margin-top:26px">Change Admin Password</h3>
     <form id="pwForm"><div class="field"><label>Current Password</label><input name="currentPassword" type="password" required></div>
     <div class="field"><label>New Password</label><input name="newPassword" type="password" required minlength="8"><small style="color:#7a6a6e">Min 8 chars — upper + lower + number + symbol.</small></div>
-    <button class="btn-ghost" type="submit">Change Password</button></form></div>`;
+    <button class="btn-ghost" type="submit">Change Password</button></form>
+    <h3 style="color:#7a1f2b;margin-top:26px">Two-Factor Authentication (2FA)</h3>
+    <div id="twoFaPanel"><p style="color:#7a6a6e">Loading…</p></div></div>`;
     $('#setForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
       const body = { shopName: fd.get('shopName'), tagline: fd.get('tagline'), phone: fd.get('phone'), phoneDisplay: fd.get('phoneDisplay'), whatsapp: fd.get('whatsapp'), email: fd.get('email'), facebook: fd.get('facebook'), instagram: fd.get('instagram'), announcement: fd.get('announcement'), footerText: fd.get('footerText'), supportItems: fd.get('supportItems').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [icon, title, text] = l.split('|').map(x => x.trim()); return { icon: icon || '✓', title: title || '', text: text || '' }; }), flashSaleEndsAt: fd.get('flashSaleEndsAt'), freeDeliveryMinPieces: +fd.get('freeMin'), delivery: { insideDhaka: +fd.get('d_inside'), suburban: +fd.get('d_sub'), outsideDhaka: +fd.get('d_out') } };
       try { await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify(body) }); toast('Settings saved ✓'); } catch (err) { toast(err.message); } };
     $('#pwForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
       try { await api('/api/admin/change-password', { method: 'POST', body: JSON.stringify({ currentPassword: fd.get('currentPassword'), newPassword: fd.get('newPassword') }) }); toast('Admin password changed ✓'); e.target.reset(); } catch (err) { toast(err.message); } };
+    load2fa();
   }
 }
+// --- Admin 2FA (TOTP) panel in Settings ---
+async function load2fa() {
+  const el = document.getElementById('twoFaPanel'); if (!el) return;
+  try {
+    const st = await api('/api/admin/2fa/status');
+    if (st.enabled) {
+      el.innerHTML = `<p><b style="color:#1b7a3d">✓ 2FA is ON</b> — admin login needs the 6-digit code from your authenticator app, in addition to the password.</p>
+      <form id="disable2faForm"><div class="field"><label>Current Admin Password</label><input name="password" type="password" required></div>
+      <button class="btn-danger" type="submit">Disable 2FA</button></form>`;
+      el.querySelector('#disable2faForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
+        try { await api('/api/admin/2fa/disable', { method: 'POST', body: JSON.stringify({ password: fd.get('password') }) }); toast('2FA disabled'); load2fa(); } catch (err) { toast(err.message); } };
+    } else {
+      el.innerHTML = `<p>2FA is <b>OFF</b>. With 2FA on, admin login needs a 6-digit code from an authenticator app (Google Authenticator, Authy, etc.) as well as the password.</p>
+      <button class="btn" data-act="2fa-setup">Enable 2FA</button><div id="twoFaSetup" style="margin-top:12px"></div>`;
+    }
+  } catch (err) { el.innerHTML = `<p style="color:#a33">${esc(err.message)}</p>`; }
+}
+window.setup2fa = async () => {
+  const box = document.getElementById('twoFaSetup'); if (!box) return;
+  box.innerHTML = '<p style="color:#7a6a6e">Generating secret…</p>';
+  try {
+    const s = await api('/api/admin/2fa/setup');
+    box.innerHTML = `<div class="field"><label>Step 1 — add this secret to your authenticator app (paste it, or scan the otpauth link)</label>
+    <input readonly value="${esc(s.secret)}" style="width:100%;padding:10px;border:1.5px solid #f0d7de;border-radius:9px">
+    <small style="color:#7a6a6e;word-break:break-all">otpauth link: ${esc(s.otpauth_url)}</small></div>
+    <form id="enable2faForm"><div class="field"><label>Step 2 — 6-digit code from the app</label><input name="token" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="123456"></div>
+    <button class="btn" type="submit">Verify &amp; Enable 2FA</button></form>`;
+    box.querySelector('#enable2faForm').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target);
+      try { await api('/api/admin/2fa/enable', { method: 'POST', body: JSON.stringify({ token: fd.get('token') }) }); toast('2FA enabled ✓'); load2fa(); } catch (err) { toast(err.message); } };
+  } catch (err) { box.innerHTML = `<p style="color:#a33">${esc(err.message)}</p>`; }
+};
 function ordersTable(list) {
   if (!list.length) return '<p>No orders.</p>';
   return `<table><tr><th>Invoice</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr>
