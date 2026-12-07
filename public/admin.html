@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akshin Fashion — Admin Panel</title><link rel="stylesheet" href="/css/admin.css"></head>
+<body>
+<div id="loader"><h1>Akshin Fashion</h1><div class="spinner"></div><p style="color:#7a6a6e">Loading admin panel…</p></div>
+<div class="topbar"><div class="in">
+<div class="shop-name" id="adminShop" role="button">Akshin Fashion<small>ADMIN PANEL</small></div>
+<nav id="adminNav" style="display:none">
+<button data-v="dashboard" class="active">📊 Dashboard</button>
+<button data-v="orders">📦 Orders</button>
+<button data-v="products">👗 Products</button>
+<button data-v="categories">📂 Categories</button>
+<button data-v="banners">🖼️ Banners</button>
+<button data-v="customers">👥 Customers</button>
+<button data-v="settings">⚙️ Settings</button>
+<button onclick="adminLogout()">🚪 Logout</button>
+</nav></div></div>
+<div class="wrap" id="adminApp"></div>
+<div id="modalWrap"></div><div id="toastWrap"></div>
+<script src="/js/admin.js"></script>
+</body></html>
