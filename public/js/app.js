@@ -33,13 +33,14 @@ function subName(pid, sid) { const c = CATS.find(x => x.id === pid); const s = c
 // ---------- routing ----------
 window.go = h => { location.hash = h; };
 window.addEventListener('hashchange', render);
+function hideLoader() { const l = document.getElementById('loader'); if (!l) return; l.classList.add('hide'); setTimeout(() => { l.style.display = 'none'; }, 600); }
 async function boot() {
   try {
     [S, CATS, PRODS, BANNERS] = await Promise.all([api('/api/settings'), api('/api/categories'), api('/api/products'), api('/api/banners')]);
-  } catch (e) { document.getElementById('app').innerHTML = '<div class="empty">সার্ভারের সাথে সংযোগ হচ্ছে না — পরে আবার চেষ্টা করুন।</div>'; }
+  } catch (e) { document.getElementById('app').innerHTML = '<div class="empty">সার্ভারের সাথে সংযোগ হচ্ছে না — <a href="javascript:location.reload()" style="color:#7a1f2b;font-weight:700">আবার চেষ্টা করুন</a></div>'; hideLoader(); return; }
   try { const r = await api('/api/auth/me'); me = r.customer; } catch (e) { me = null; }
-  applySettings(); renderNav(); renderCartPill(); render();
-  setTimeout(() => document.getElementById('loader').classList.add('hide'), 400);
+  try { applySettings(); renderNav(); renderCartPill(); render(); } catch (e) { document.getElementById('app').innerHTML = '<div class="empty">পেজটি লোড হতে সমস্যা হয়েছে — <a href="javascript:location.reload()" style="color:#7a1f2b;font-weight:700">আবার চেষ্টা করুন</a></div>'; }
+  setTimeout(hideLoader, 400);
 }
 function applySettings() {
   if (!S) return;
@@ -93,6 +94,7 @@ function render() {
 // ---------- home ----------
 let heroTimer = null;
 function homePage() {
+  if (!S || !PRODS.length) { $('#app').innerHTML = '<div class="empty">পণ্য লোড হচ্ছে না — <a href="javascript:location.reload()" style="color:#7a1f2b;font-weight:700">আবার চেষ্টা করুন</a></div>'; return; }
   const heroes = BANNERS.filter(b => b.type === 'hero');
   const sides = BANNERS.filter(b => b.type === 'side').slice(0, 2);
   const wide = BANNERS.find(b => b.type === 'wide');
