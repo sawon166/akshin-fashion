@@ -230,9 +230,81 @@ const upload = multer({
   fileFilter: (req, file, cb) => (IMAGE_TYPES[file.mimetype] ? cb(null, true) : cb(new Error('Only JPG, PNG, WebP or GIF images are allowed'))),
 });
 
+// ---------- Stateless signed-cookie auth (Vercel serverless) ----------
+// express-session's MemoryStore does not survive across Vercel instances, so
+// a login made on one instance is invisible on another and the user is
+// bounced straight back to login. Auth therefore ALSO lives in signed
+// httpOnly cookies (HMAC-SHA256 with SESSION_SECRET) — no server state, so
+// any instance can verify them. Token format:
+//   `${id}.${expiryEpochMs}.${lastActivityEpochMs}.${hmac}`
+// where the HMAC covers the first three fields. Tokens live 2h and are
+// rejected after 30 min without activity (inactivity logout). Never put a
+// passwordHash or totpSecret in a token/cookie.
+const AUTH_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+const AUTH_IDLE_MS = 30 * 60 * 1000;
+function signToken(id, expiryMs, lastActivityMs) {
+  const exp = expiryMs !== undefined ? expiryMs : Date.now() + AUTH_MAX_AGE_MS;
+  const act = lastActivityMs !== undefined ? lastActivityMs : Date.now();
+  const base = String(id) + '.' + exp + '.' + act;
+  const hmac = crypto.createHmac('sha256', SESSION_SECRET).update(base).digest('hex');
+  return base + '.' + hmac;
+}
+function verifyToken(token) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 4) return null;
+  const id = parts[0], expStr = parts[1], actStr = parts[2], hmac = parts[3];
+  if (!id || !/^\d+$/.test(expStr) || !/^\d+$/.test(actStr) || !/^[0-9a-f]{64}$/.test(hmac)) return null;
+  const base = id + '.' + expStr + '.' + actStr;
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(base).digest();
+  const given = Buffer.from(hmac, 'hex');
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
+  const exp = Number(expStr), act = Number(actStr), now = Date.now();
+  if (now > exp) return null;              // expired
+  if (now - act > AUTH_IDLE_MS) return null; // idle too long
+  return { id, expiry: exp, lastActivity: act };
+}
+function parseCookies(req) {
+  const out = {};
+  const hdr = req.headers && req.headers.cookie;
+  if (!hdr) return out;
+  for (const part of hdr.split(';')) {
+    const i = part.indexOf('=');
+    if (i < 0) continue;
+    const k = part.slice(0, i).trim();
+    const v = part.slice(i + 1).trim();
+    if (k && out[k] === undefined) { try { out[k] = decodeURIComponent(v); } catch (e) { out[k] = v; } }
+  }
+  return out;
+}
+function authCookieOpts(maxAgeMs) {
+  return { httpOnly: true, sameSite: 'lax', secure: IS_PROD, path: '/', maxAge: maxAgeMs };
+}
+function setAuthCookie(res, name, id, maxAgeMs) {
+  res.cookie(name, signToken(id, Date.now() + (maxAgeMs !== undefined ? maxAgeMs : AUTH_MAX_AGE_MS)), authCookieOpts(maxAgeMs !== undefined ? maxAgeMs : AUTH_MAX_AGE_MS));
+}
+function clearAuthCookie(res, name) {
+  res.clearCookie(name, { httpOnly: true, sameSite: 'lax', secure: IS_PROD, path: '/' });
+}
+// Resolve admin identity from the signed cookie (works on any instance) or
+// the legacy in-memory session. On cookie auth, reissue with fresh activity
+// so the login slides. Sets req.adminId.
+function resolveAdmin(req, res) {
+  if (req.session && req.session.adminId) { req.adminId = req.session.adminId; return req.adminId; }
+  const t = verifyToken((parseCookies(req).akshin_admin) || '');
+  if (t) { req.adminId = t.id; setAuthCookie(res, 'akshin_admin', t.id); return t.id; }
+  return null;
+}
 function requireAdmin(req, res, next) {
-  if (req.session && req.session.adminId) return next();
+  if (resolveAdmin(req, res)) return next();
   return res.status(401).json({ error: 'Admin login required' });
+}
+// Same for customers (sets req.customerId).
+function resolveCustomer(req, res) {
+  if (req.session && req.session.customerId) { req.customerId = req.session.customerId; return req.customerId; }
+  const t = verifyToken((parseCookies(req).akshin_cust) || '');
+  if (t) { req.customerId = t.id; setAuthCookie(res, 'akshin_cust', t.id); return t.id; }
+  return null;
 }
 function regenerateSession(req) {
   return new Promise((resolve, reject) => req.session.regenerate(err => (err ? reject(err) : resolve())));
@@ -310,6 +382,7 @@ app.post('/api/orders', orderLimiter, (req, res) => {
   };
   db.orders.unshift(order); saveDb();
   req.session.lastOrderId = order.id;
+  setAuthCookie(res, 'akshin_last_order', order.id); // invoice must work on any instance
   res.json({ ok: true, order });
 });
 app.get('/api/orders/track', (req, res) => {
@@ -323,9 +396,12 @@ app.get('/api/orders/track', (req, res) => {
 app.get('/api/orders/:id', (req, res) => {
   const o = (db.orders || []).find(x => x.id === cleanText(req.params.id, 120) || x.invoice === cleanText(req.params.id, 120));
   if (!o) return res.status(404).json({ error: 'Order not found' });
-  const isAdmin = !!(req.session && req.session.adminId);
-  const isOwner = req.session && (req.session.lastOrderId === o.id ||
-    ((db.customers || []).find(c => c.id === req.session.customerId) || {}).phone === o.customer.phone);
+  const isAdmin = !!resolveAdmin(req, res);
+  const custId = resolveCustomer(req, res);
+  const cookieOrder = verifyToken((parseCookies(req).akshin_last_order) || '');
+  const isOwner = (req.session && req.session.lastOrderId === o.id) ||
+    (cookieOrder && cookieOrder.id === o.id) ||
+    (custId && ((db.customers || []).find(c => c.id === custId) || {}).phone === o.customer.phone);
   if (!isAdmin && !isOwner) return res.status(403).json({ error: 'This order belongs to another customer' });
   res.json(o);
 });
@@ -348,6 +424,7 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
   db.customers.push(cust); saveDb();
   await regenerateSession(req);
   req.session.customerId = cust.id; req.session.lastActivity = Date.now();
+  setAuthCookie(res, 'akshin_cust', cust.id);
   res.json({ ok: true, customer: publicCustomer(cust) });
 });
 app.post('/api/auth/login', loginLimiter, async (req, res) => {
@@ -362,19 +439,21 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
   clearLockout('customer', lookupKey);
   await regenerateSession(req); // prevents session fixation
   req.session.customerId = cust.id; req.session.lastActivity = Date.now();
+  setAuthCookie(res, 'akshin_cust', cust.id);
   res.json({ ok: true, customer: publicCustomer(cust) });
 });
 app.get('/api/auth/me', (req, res) => {
-  const c = (db.customers || []).find(x => x.id === req.session.customerId);
+  const c = (db.customers || []).find(x => x.id === resolveCustomer(req, res));
   if (!c) return res.json({ customer: null });
   const orders = (db.orders || []).filter(o => normPhone(o.customer.phone) === c.phone);
   res.json({ customer: publicCustomer(c), orders });
 });
 app.post('/api/auth/logout', (req, res) => {
+  clearAuthCookie(res, 'akshin_cust');
   req.session.destroy(() => { res.clearCookie('akshin.sid'); res.json({ ok: true }); });
 });
 app.put('/api/auth/profile', (req, res) => {
-  const c = (db.customers || []).find(x => x.id === req.session.customerId);
+  const c = (db.customers || []).find(x => x.id === resolveCustomer(req, res));
   if (!c) return res.status(401).json({ error: 'Login required' });
   const { name, email, address } = req.body || {};
   const cleanName = name !== undefined ? cleanText(name, 100) : c.name;
@@ -386,7 +465,7 @@ app.put('/api/auth/profile', (req, res) => {
   saveDb(); res.json({ ok: true, customer: publicCustomer(c) });
 });
 app.post('/api/auth/change-password', async (req, res) => {
-  const c = (db.customers || []).find(x => x.id === req.session.customerId);
+  const c = (db.customers || []).find(x => x.id === resolveCustomer(req, res));
   if (!c) return res.status(401).json({ error: 'Login required' });
   const { currentPassword, newPassword } = req.body || {};
   const ok = await bcrypt.compare(currentPassword || '', c.passwordHash);
@@ -415,18 +494,20 @@ app.post('/api/admin/login', loginLimiter, async (req, res) => {
   clearLockout('admin', key);
   await regenerateSession(req);
   req.session.adminId = a.id; req.session.lastActivity = Date.now();
+  setAuthCookie(res, 'akshin_admin', a.id);
   res.json({ ok: true, admin: publicAdmin(a) });
 });
 app.get('/api/admin/me', (req, res) => {
-  const a = (db.admins || []).find(x => x.id === req.session.adminId);
+  const a = (db.admins || []).find(x => x.id === resolveAdmin(req, res));
   if (!a) return res.json({ admin: null });
   res.json({ admin: publicAdmin(a) });
 });
 app.post('/api/admin/logout', (req, res) => {
+  clearAuthCookie(res, 'akshin_admin');
   req.session.destroy(() => { res.clearCookie('akshin.sid'); res.json({ ok: true }); });
 });
 app.post('/api/admin/change-password', requireAdmin, async (req, res) => {
-  const a = (db.admins || []).find(x => x.id === req.session.adminId);
+  const a = (db.admins || []).find(x => x.id === req.adminId);
   const { currentPassword, newPassword } = req.body || {};
   if (!await bcrypt.compare(currentPassword || '', a.passwordHash)) return res.status(400).json({ error: 'Current password wrong' });
   if (!strongPassword(newPassword)) return res.status(400).json({ error: PASSWORD_HINT });
@@ -435,17 +516,19 @@ app.post('/api/admin/change-password', requireAdmin, async (req, res) => {
 });
 
 // ---------- ADMIN 2FA (TOTP, admin only) ----------
-// Setup: generates a secret, keeps it TEMPORARILY in the session until the
-// admin proves they added it to their authenticator app. The secret is only
-// ever returned by this one endpoint — never in login/me responses.
+// Setup: generates a secret, kept TEMPORARILY in a short-lived signed cookie
+// until the admin proves they added it to their authenticator app. The secret
+// is only ever returned by this one endpoint — never in login/me responses.
 app.get('/api/admin/2fa/status', requireAdmin, (req, res) => {
-  const a = (db.admins || []).find(x => x.id === req.session.adminId);
+  const a = (db.admins || []).find(x => x.id === req.adminId);
   res.json({ enabled: !!(a && a.totpEnabled) });
 });
 app.get('/api/admin/2fa/setup', requireAdmin, async (req, res) => {
-  const a = (db.admins || []).find(x => x.id === req.session.adminId);
+  const a = (db.admins || []).find(x => x.id === req.adminId);
   const secret = speakeasy.generateSecret({ name: 'Akshin Fashion', account: a.email, length: 20 });
-  req.session.pendingTotpSecret = secret.base32;
+  // Short-lived (10 min) signed cookie — the session may live on another
+  // instance, so the pending secret cannot be stored in req.session.
+  setAuthCookie(res, 'akshin_2fa_setup', secret.base32, 10 * 60 * 1000);
   // QR code (data URL) so the authenticator app can be set up by scanning —
   // no external service involved, the image is generated on this server.
   let qr = '';
@@ -453,18 +536,18 @@ app.get('/api/admin/2fa/setup', requireAdmin, async (req, res) => {
   res.json({ secret: secret.base32, otpauth_url: secret.otpauth_url, qr });
 });
 app.post('/api/admin/2fa/enable', requireAdmin, (req, res) => {
-  const a = (db.admins || []).find(x => x.id === req.session.adminId);
-  const pending = req.session.pendingTotpSecret;
+  const a = (db.admins || []).find(x => x.id === req.adminId);
+  const pending = (verifyToken((parseCookies(req).akshin_2fa_setup) || '') || {}).id;
   const token = cleanText((req.body || {}).token, 20).replace(/\s/g, '');
   if (!pending || !token) return res.status(400).json({ error: 'Start setup first, then enter the 6-digit code from your authenticator app' });
   const ok = speakeasy.totp.verify({ secret: pending, encoding: 'base32', token, window: 1 });
   if (!ok) return res.status(400).json({ error: 'Invalid code — check your authenticator app and try again' });
   a.totpSecret = pending; a.totpEnabled = true;
-  delete req.session.pendingTotpSecret;
+  clearAuthCookie(res, 'akshin_2fa_setup');
   saveDb(); res.json({ ok: true });
 });
 app.post('/api/admin/2fa/disable', requireAdmin, async (req, res) => {
-  const a = (db.admins || []).find(x => x.id === req.session.adminId);
+  const a = (db.admins || []).find(x => x.id === req.adminId);
   const { password } = req.body || {};
   if (!await bcrypt.compare(password || '', a.passwordHash)) return res.status(400).json({ error: 'Current password wrong' });
   delete a.totpSecret; a.totpEnabled = false;
