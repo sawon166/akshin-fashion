@@ -66,7 +66,7 @@
     {
       "color": "#c2185b",
       "id": "cat-salwar",
-      "image": "/images/cat-salwar.svg",
+      "image": "/images/p-salwar-red-plazo.jpg",
       "name": "Salwar Kameez",
       "order": 1,
       "subcategories": [
@@ -176,19 +176,19 @@
       "images": [
         {
           "color": "Red",
-          "url": "/images/p-salwar-red.svg"
+          "url": "/images/p-salwar-red-plazo.jpg"
         },
         {
           "color": "Black",
-          "url": "/images/p-salwar-black.svg"
+          "url": "/images/p-salwar-black-plazo.jpg"
         },
         {
           "color": "White",
-          "url": "/images/p-salwar-white.svg"
+          "url": "/images/p-salwar-white-plazo.jpg"
         },
         {
           "color": "Navy Blue",
-          "url": "/images/p-salwar-navy.svg"
+          "url": "/images/p-salwar-navy-plazo.jpg"
         }
       ],
       "name": "Ready-Made Cotton Salwar — সুতি প্লাজু",
@@ -233,19 +233,19 @@
       "images": [
         {
           "color": "Red",
-          "url": "/images/p-salwar-red.svg"
+          "url": "/images/p-salwar-red-pant.jpg"
         },
         {
           "color": "Black",
-          "url": "/images/p-salwar-black.svg"
+          "url": "/images/p-salwar-black-pant.jpg"
         },
         {
           "color": "White",
-          "url": "/images/p-salwar-white.svg"
+          "url": "/images/p-salwar-white-pant.jpg"
         },
         {
           "color": "Navy Blue",
-          "url": "/images/p-salwar-navy.svg"
+          "url": "/images/p-salwar-navy-pant.jpg"
         }
       ],
       "name": "Ready-Made Cotton Salwar — সুতি প্যান্ট কাট",
@@ -290,19 +290,19 @@
       "images": [
         {
           "color": "Red",
-          "url": "/images/p-salwar-red.svg"
+          "url": "/images/p-salwar-red-plazo.jpg"
         },
         {
           "color": "Black",
-          "url": "/images/p-salwar-black.svg"
+          "url": "/images/p-salwar-black-plazo.jpg"
         },
         {
           "color": "White",
-          "url": "/images/p-salwar-white.svg"
+          "url": "/images/p-salwar-white-plazo.jpg"
         },
         {
           "color": "Navy Blue",
-          "url": "/images/p-salwar-navy.svg"
+          "url": "/images/p-salwar-navy-plazo.jpg"
         }
       ],
       "name": "Ready-Made Salwar — প্লাজু, লাল",
@@ -347,19 +347,19 @@
       "images": [
         {
           "color": "Red",
-          "url": "/images/p-salwar-red.svg"
+          "url": "/images/p-salwar-red-pant.jpg"
         },
         {
           "color": "Black",
-          "url": "/images/p-salwar-black.svg"
+          "url": "/images/p-salwar-black-pant.jpg"
         },
         {
           "color": "White",
-          "url": "/images/p-salwar-white.svg"
+          "url": "/images/p-salwar-white-pant.jpg"
         },
         {
           "color": "Navy Blue",
-          "url": "/images/p-salwar-navy.svg"
+          "url": "/images/p-salwar-navy-pant.jpg"
         }
       ],
       "name": "Ready-Made Salwar — প্যান্ট কাট, কালো",
