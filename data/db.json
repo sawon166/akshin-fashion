@@ -15,7 +15,7 @@
       "active": true,
       "id": "hero-2",
       "image": "/images/banner-hero-2.svg",
-      "link": "#/product/p-salwar-plazo",
+      "link": "#/product/p-salwar-plazo-red",
       "order": 2,
       "subtitle": "সারা দেশে Cash on Delivery — অর্ডার করুন আজই",
       "title": "৬+ পিস নিলে ডেলিভারি সম্পূর্ণ ফ্রি",
@@ -25,7 +25,7 @@
       "active": true,
       "id": "hero-3",
       "image": "/images/banner-hero-3.svg",
-      "link": "#/product/p-salwar-pant",
+      "link": "#/product/p-salwar-pant-red",
       "order": 3,
       "subtitle": "আরামদায়ক রেডি-মেড সালোয়ার — প্রতিদিনের জন্য",
       "title": "হাতের সেলাই, নরম সুতি কাপড়",
@@ -45,7 +45,7 @@
       "active": true,
       "id": "side-2",
       "image": "/images/banner-side-2.svg",
-      "link": "#/product/p-salwar-pant",
+      "link": "#/product/p-salwar-pant-red",
       "order": 2,
       "subtitle": "স্ট্রেইট কাট • প্রিমিয়াম সুতি",
       "title": "সুতি প্যান্ট কাট সালোয়ার",
@@ -152,142 +152,26 @@
       "categoryId": "cat-salwar",
       "colors": [
         {
-          "hex": "#c62828",
-          "name": "Red"
+          "name": "Red",
+          "hex": "#c62828"
         },
         {
-          "hex": "#222222",
-          "name": "Black"
+          "name": "Black",
+          "hex": "#222222"
         },
         {
-          "hex": "#f5f5f5",
-          "name": "White"
+          "name": "White",
+          "hex": "#f5f5f5"
         },
         {
-          "hex": "#1a2a5e",
-          "name": "Navy Blue"
+          "name": "Navy Blue",
+          "hex": "#1a2a5e"
         }
       ],
       "createdAt": "2026-12-03",
-      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার — সুতি প্লাজু, লাল কালার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
       "featured": true,
       "flashSale": true,
-      "id": "p-salwar-plazo",
-      "images": [
-        {
-          "color": "Red",
-          "url": "/images/p-salwar-red-plazo.jpg"
-        },
-        {
-          "color": "Black",
-          "url": "/images/p-salwar-black-plazo.jpg"
-        },
-        {
-          "color": "White",
-          "url": "/images/p-salwar-white-plazo.jpg"
-        },
-        {
-          "color": "Navy Blue",
-          "url": "/images/p-salwar-navy-plazo.jpg"
-        }
-      ],
-      "name": "Ready-Made Cotton Salwar — সুতি প্লাজু",
-      "oldPrice": 300,
-      "price": 200,
-      "sizeChartImage": "",
-      "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
-      "sizes": [
-        "38",
-        "40",
-        "42"
-      ],
-      "sold": 340,
-      "stock": 120,
-      "subcategoryId": "sub-plazo",
-      "mainColor": "Red"
-    },
-    {
-      "categoryId": "cat-salwar",
-      "colors": [
-        {
-          "hex": "#c62828",
-          "name": "Red"
-        },
-        {
-          "hex": "#222222",
-          "name": "Black"
-        },
-        {
-          "hex": "#f5f5f5",
-          "name": "White"
-        },
-        {
-          "hex": "#1a2a5e",
-          "name": "Navy Blue"
-        }
-      ],
-      "createdAt": "2026-12-03",
-      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
-      "featured": true,
-      "flashSale": true,
-      "id": "p-salwar-pant",
-      "images": [
-        {
-          "color": "Red",
-          "url": "/images/p-salwar-red-pant.jpg"
-        },
-        {
-          "color": "Black",
-          "url": "/images/p-salwar-black-pant.jpg"
-        },
-        {
-          "color": "White",
-          "url": "/images/p-salwar-white-pant.jpg"
-        },
-        {
-          "color": "Navy Blue",
-          "url": "/images/p-salwar-navy-pant.jpg"
-        }
-      ],
-      "name": "Ready-Made Cotton Salwar — সুতি প্যান্ট কাট",
-      "oldPrice": 300,
-      "price": 200,
-      "sizeChartImage": "",
-      "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
-      "sizes": [
-        "38",
-        "40",
-        "42"
-      ],
-      "sold": 295,
-      "stock": 110,
-      "subcategoryId": "sub-pant",
-      "mainColor": "Red"
-    },
-    {
-      "categoryId": "cat-salwar",
-      "colors": [
-        {
-          "hex": "#c62828",
-          "name": "Red"
-        },
-        {
-          "hex": "#222222",
-          "name": "Black"
-        },
-        {
-          "hex": "#f5f5f5",
-          "name": "White"
-        },
-        {
-          "hex": "#1a2a5e",
-          "name": "Navy Blue"
-        }
-      ],
-      "createdAt": "2026-12-03",
-      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
-      "featured": true,
-      "flashSale": false,
       "id": "p-salwar-plazo-red",
       "images": [
         {
@@ -307,7 +191,7 @@
           "url": "/images/p-salwar-navy-plazo.jpg"
         }
       ],
-      "name": "Ready-Made Salwar — প্লাজু, লাল",
+      "name": "Ready-Made Cotton Salwar — সুতি প্লাজু, লাল",
       "oldPrice": 300,
       "price": 200,
       "sizeChartImage": "",
@@ -317,8 +201,8 @@
         "40",
         "42"
       ],
-      "sold": 180,
-      "stock": 80,
+      "sold": 340,
+      "stock": 120,
       "subcategoryId": "sub-plazo",
       "mainColor": "Red"
     },
@@ -326,26 +210,258 @@
       "categoryId": "cat-salwar",
       "colors": [
         {
-          "hex": "#c62828",
-          "name": "Red"
+          "name": "Red",
+          "hex": "#c62828"
         },
         {
-          "hex": "#222222",
-          "name": "Black"
+          "name": "Black",
+          "hex": "#222222"
         },
         {
-          "hex": "#f5f5f5",
-          "name": "White"
+          "name": "White",
+          "hex": "#f5f5f5"
         },
         {
-          "hex": "#1a2a5e",
-          "name": "Navy Blue"
+          "name": "Navy Blue",
+          "hex": "#1a2a5e"
         }
       ],
       "createdAt": "2026-12-03",
-      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার — সুতি প্লাজু, কালো কালার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
+      "featured": true,
+      "flashSale": true,
+      "id": "p-salwar-plazo-black",
+      "images": [
+        {
+          "color": "Red",
+          "url": "/images/p-salwar-red-plazo.jpg"
+        },
+        {
+          "color": "Black",
+          "url": "/images/p-salwar-black-plazo.jpg"
+        },
+        {
+          "color": "White",
+          "url": "/images/p-salwar-white-plazo.jpg"
+        },
+        {
+          "color": "Navy Blue",
+          "url": "/images/p-salwar-navy-plazo.jpg"
+        }
+      ],
+      "name": "Ready-Made Cotton Salwar — সুতি প্লাজু, কালো",
+      "oldPrice": 300,
+      "price": 200,
+      "sizeChartImage": "",
+      "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
+      "sizes": [
+        "38",
+        "40",
+        "42"
+      ],
+      "sold": 300,
+      "stock": 110,
+      "subcategoryId": "sub-plazo",
+      "mainColor": "Black"
+    },
+    {
+      "categoryId": "cat-salwar",
+      "colors": [
+        {
+          "name": "Red",
+          "hex": "#c62828"
+        },
+        {
+          "name": "Black",
+          "hex": "#222222"
+        },
+        {
+          "name": "White",
+          "hex": "#f5f5f5"
+        },
+        {
+          "name": "Navy Blue",
+          "hex": "#1a2a5e"
+        }
+      ],
+      "createdAt": "2026-12-03",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার — সুতি প্লাজু, সাদা কালার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
       "featured": true,
       "flashSale": false,
+      "id": "p-salwar-plazo-white",
+      "images": [
+        {
+          "color": "Red",
+          "url": "/images/p-salwar-red-plazo.jpg"
+        },
+        {
+          "color": "Black",
+          "url": "/images/p-salwar-black-plazo.jpg"
+        },
+        {
+          "color": "White",
+          "url": "/images/p-salwar-white-plazo.jpg"
+        },
+        {
+          "color": "Navy Blue",
+          "url": "/images/p-salwar-navy-plazo.jpg"
+        }
+      ],
+      "name": "Ready-Made Cotton Salwar — সুতি প্লাজু, সাদা",
+      "oldPrice": 300,
+      "price": 200,
+      "sizeChartImage": "",
+      "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
+      "sizes": [
+        "38",
+        "40",
+        "42"
+      ],
+      "sold": 260,
+      "stock": 100,
+      "subcategoryId": "sub-plazo",
+      "mainColor": "White"
+    },
+    {
+      "categoryId": "cat-salwar",
+      "colors": [
+        {
+          "name": "Red",
+          "hex": "#c62828"
+        },
+        {
+          "name": "Black",
+          "hex": "#222222"
+        },
+        {
+          "name": "White",
+          "hex": "#f5f5f5"
+        },
+        {
+          "name": "Navy Blue",
+          "hex": "#1a2a5e"
+        }
+      ],
+      "createdAt": "2026-12-03",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার — সুতি প্লাজু, নেভি ব্লু কালার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
+      "featured": true,
+      "flashSale": false,
+      "id": "p-salwar-plazo-navyblue",
+      "images": [
+        {
+          "color": "Red",
+          "url": "/images/p-salwar-red-plazo.jpg"
+        },
+        {
+          "color": "Black",
+          "url": "/images/p-salwar-black-plazo.jpg"
+        },
+        {
+          "color": "White",
+          "url": "/images/p-salwar-white-plazo.jpg"
+        },
+        {
+          "color": "Navy Blue",
+          "url": "/images/p-salwar-navy-plazo.jpg"
+        }
+      ],
+      "name": "Ready-Made Cotton Salwar — সুতি প্লাজু, নেভি ব্লু",
+      "oldPrice": 300,
+      "price": 200,
+      "sizeChartImage": "",
+      "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
+      "sizes": [
+        "38",
+        "40",
+        "42"
+      ],
+      "sold": 220,
+      "stock": 90,
+      "subcategoryId": "sub-plazo",
+      "mainColor": "Navy Blue"
+    },
+    {
+      "categoryId": "cat-salwar",
+      "colors": [
+        {
+          "name": "Red",
+          "hex": "#c62828"
+        },
+        {
+          "name": "Black",
+          "hex": "#222222"
+        },
+        {
+          "name": "White",
+          "hex": "#f5f5f5"
+        },
+        {
+          "name": "Navy Blue",
+          "hex": "#1a2a5e"
+        }
+      ],
+      "createdAt": "2026-12-03",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার — সুতি প্যান্ট কাট, লাল কালার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
+      "featured": true,
+      "flashSale": true,
+      "id": "p-salwar-pant-red",
+      "images": [
+        {
+          "color": "Red",
+          "url": "/images/p-salwar-red-pant.jpg"
+        },
+        {
+          "color": "Black",
+          "url": "/images/p-salwar-black-pant.jpg"
+        },
+        {
+          "color": "White",
+          "url": "/images/p-salwar-white-pant.jpg"
+        },
+        {
+          "color": "Navy Blue",
+          "url": "/images/p-salwar-navy-pant.jpg"
+        }
+      ],
+      "name": "Ready-Made Cotton Salwar — সুতি প্যান্ট কাট, লাল",
+      "oldPrice": 300,
+      "price": 200,
+      "sizeChartImage": "",
+      "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
+      "sizes": [
+        "38",
+        "40",
+        "42"
+      ],
+      "sold": 295,
+      "stock": 110,
+      "subcategoryId": "sub-pant",
+      "mainColor": "Red"
+    },
+    {
+      "categoryId": "cat-salwar",
+      "colors": [
+        {
+          "name": "Red",
+          "hex": "#c62828"
+        },
+        {
+          "name": "Black",
+          "hex": "#222222"
+        },
+        {
+          "name": "White",
+          "hex": "#f5f5f5"
+        },
+        {
+          "name": "Navy Blue",
+          "hex": "#1a2a5e"
+        }
+      ],
+      "createdAt": "2026-12-03",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার — সুতি প্যান্ট কাট, কালো কালার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
+      "featured": true,
+      "flashSale": true,
       "id": "p-salwar-pant-black",
       "images": [
         {
@@ -365,7 +481,7 @@
           "url": "/images/p-salwar-navy-pant.jpg"
         }
       ],
-      "name": "Ready-Made Salwar — প্যান্ট কাট, কালো",
+      "name": "Ready-Made Cotton Salwar — সুতি প্যান্ট কাট, কালো",
       "oldPrice": 300,
       "price": 200,
       "sizeChartImage": "",
@@ -375,10 +491,126 @@
         "40",
         "42"
       ],
-      "sold": 165,
-      "stock": 75,
+      "sold": 260,
+      "stock": 100,
       "subcategoryId": "sub-pant",
       "mainColor": "Black"
+    },
+    {
+      "categoryId": "cat-salwar",
+      "colors": [
+        {
+          "name": "Red",
+          "hex": "#c62828"
+        },
+        {
+          "name": "Black",
+          "hex": "#222222"
+        },
+        {
+          "name": "White",
+          "hex": "#f5f5f5"
+        },
+        {
+          "name": "Navy Blue",
+          "hex": "#1a2a5e"
+        }
+      ],
+      "createdAt": "2026-12-03",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার — সুতি প্যান্ট কাট, সাদা কালার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
+      "featured": true,
+      "flashSale": false,
+      "id": "p-salwar-pant-white",
+      "images": [
+        {
+          "color": "Red",
+          "url": "/images/p-salwar-red-pant.jpg"
+        },
+        {
+          "color": "Black",
+          "url": "/images/p-salwar-black-pant.jpg"
+        },
+        {
+          "color": "White",
+          "url": "/images/p-salwar-white-pant.jpg"
+        },
+        {
+          "color": "Navy Blue",
+          "url": "/images/p-salwar-navy-pant.jpg"
+        }
+      ],
+      "name": "Ready-Made Cotton Salwar — সুতি প্যান্ট কাট, সাদা",
+      "oldPrice": 300,
+      "price": 200,
+      "sizeChartImage": "",
+      "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
+      "sizes": [
+        "38",
+        "40",
+        "42"
+      ],
+      "sold": 225,
+      "stock": 90,
+      "subcategoryId": "sub-pant",
+      "mainColor": "White"
+    },
+    {
+      "categoryId": "cat-salwar",
+      "colors": [
+        {
+          "name": "Red",
+          "hex": "#c62828"
+        },
+        {
+          "name": "Black",
+          "hex": "#222222"
+        },
+        {
+          "name": "White",
+          "hex": "#f5f5f5"
+        },
+        {
+          "name": "Navy Blue",
+          "hex": "#1a2a5e"
+        }
+      ],
+      "createdAt": "2026-12-03",
+      "description": "হাতে সেলাই করা রেডি-মেড সুতি সালোয়ার — সুতি প্যান্ট কাট, নেভি ব্লু কালার। নরম সুতি কাপড়, আরামদায়ক ফিট। Cash on Delivery — সারা বাংলাদেশে হোম ডেলিভারি।",
+      "featured": true,
+      "flashSale": false,
+      "id": "p-salwar-pant-navyblue",
+      "images": [
+        {
+          "color": "Red",
+          "url": "/images/p-salwar-red-pant.jpg"
+        },
+        {
+          "color": "Black",
+          "url": "/images/p-salwar-black-pant.jpg"
+        },
+        {
+          "color": "White",
+          "url": "/images/p-salwar-white-pant.jpg"
+        },
+        {
+          "color": "Navy Blue",
+          "url": "/images/p-salwar-navy-pant.jpg"
+        }
+      ],
+      "name": "Ready-Made Cotton Salwar — সুতি প্যান্ট কাট, নেভি ব্লু",
+      "oldPrice": 300,
+      "price": 200,
+      "sizeChartImage": "",
+      "sizeChartText": "Free size — waist adjustable. Length 38 inch. সাইজ: 38 / 40 / 42.",
+      "sizes": [
+        "38",
+        "40",
+        "42"
+      ],
+      "sold": 190,
+      "stock": 80,
+      "subcategoryId": "sub-pant",
+      "mainColor": "Navy Blue"
     }
   ],
   "settings": {
